@@ -1,136 +1,45 @@
-# Rajeeb Online Workshop — Professional Digital Service Portal
+# ONLINE SOLUTION — Final Netlify Website
 
-A Bootstrap 5 + custom JavaScript service portal inspired by the provided screenshots.
+## Correct website entry
+- The root URL redirects to the existing customer/service portal at `/portal`.
+- The existing portal, login, customer management and service catalogue are retained.
+- Do not deploy the repository root or the old project folders. Deploy the contents of this `onlineseva-final` folder.
 
-## Folder structure
+## One-time Supabase setup
+Open Supabase Dashboard → SQL Editor and run these files in this order, if the corresponding setup has not already been completed:
 
-- `index.html` — main website
-- `css/style.css` — complete responsive design + dark/light theme
-- `js/app.js` — rendering, search, modal, theme switcher, WhatsApp links
-- `data/services.json` — **EDIT THIS FILE TO MANAGE SERVICES**
-- `assets/` — optional local images/icons
+1. `supabase-setup.sql` — profiles, admin role helper and security policies.
+2. `username-login-migration.sql` — username/customer ID login fields.
+3. `customer-delete-function.sql` — secure customer deletion used by the existing Admin Panel.
+4. `cms-setup.sql` — dynamic website content table, access policies and public image storage bucket.
 
-## How to update services
+After creating your account through the portal, set your own profile to admin in Supabase SQL Editor. Replace the email with the exact email stored on your profile:
 
-Open:
-
-`data/services.json`
-
-Every service has fields such as:
-
-- `name`
-- `icon`
-- `description`
-- `badge`
-- `officialUrl`
-- `image`
-- `enabled`
-- `whatsappMessage`
-
-You can add, remove, rename, disable or reorder services without changing the main HTML.
-
-### Example
-
-```json
-{
-  "id": "my-service",
-  "name": "My New Service",
-  "icon": "🆕",
-  "description": "My service description.",
-  "badge": "new",
-  "accent": "#2563eb",
-  "officialUrl": "https://example.gov.in/",
-  "image": "",
-  "enabled": true,
-  "whatsappMessage": "Hello Rajeeb Online Workshop, I want help with: My New Service."
-}
+```sql
+update public.profiles
+set role = 'admin', is_active = true
+where email = 'YOUR_ADMIN_EMAIL@example.com';
 ```
 
-## Important: change your WhatsApp number
+Never put a Supabase service_role key in browser files. The website uses only the publishable/anon key.
 
-In `data/services.json` change:
+## Admin CMS
+Log in using your existing Admin account. The Website Content Manager appears below Customer Management. It can update:
 
-```json
-"whatsappNumber": "919999999999"
-```
+- Brand name, tagline, logo text and logo image
+- Hero heading and description
+- Phone, WhatsApp and email
+- Website announcement / notice and optional link
+- Footer note
+- Existing About section and Founder profile (kept inside About)
+- SEO title and meta description
+- Service categories and services, including optional `price` or `priceText`, image, icon, description, links and visibility
+- Festival / offer banners with title, subtitle, image URL, link URL, start/end dates and enabled status
+- Image uploads to the Supabase `site-assets` bucket
 
-Use your real WhatsApp number with country code, without `+` or spaces.
+Services and banner editors accept JSON arrays. For a service, optional examples are `"price": 100` or `"priceText": "Starting ₹100"`. A banner uses `title`, `subtitle`, `image_url`, `link_url`, `starts_at`, `ends_at` and `enabled`.
 
-## Run locally
+## Deployment
+This is a static site. No build command is required; Netlify publish directory is this folder. For manual Direct Deploy, extract the ZIP and drag the `onlineseva-final` folder (or its contents, depending on the Netlify upload prompt) into the deploy area.
 
-Because the website loads JSON using `fetch()`, do not normally open `index.html` directly with `file://`.
-
-Use any local server, for example:
-
-### VS Code
-
-Install Live Server and open `index.html` with Live Server.
-
-### Python
-
-From the project folder:
-
-```bash
-python -m http.server 5500
-```
-
-Then open:
-
-`http://localhost:5500`
-
-## Netlify
-
-This is a static website and can be deployed directly to Netlify.
-
-Upload the whole project folder/ZIP after extracting it. No PHP or database is required for this version.
-
-## Design features
-
-- Bootstrap 5
-- Fully responsive
-- Desktop / tablet / mobile layouts
-- Dark / light theme with localStorage
-- Search across all services
-- Quick search chips
-- Category navigation
-- Service cards generated from JSON
-- Service detail modal
-- Official portal button
-- WhatsApp “Message to Apply” button
-- Badges: NEW / HOT / PRO
-- Back-to-top button
-- Scroll progress indicator
-- No hard-coded service cards in HTML
-
-## Important legal/UX note
-
-Keep official government links clearly separated from your own assistance/WhatsApp service. Do not present your private service centre as a government department.
-
-
-## Screenshot service catalogue
-
-The JSON catalogue includes the services shown across the supplied screenshots, grouped into:
-
-1. Essential & Online Services
-2. Creative Design Studio
-3. Smart PDF & Image Tools
-4. Card Printing Services
-5. Government & Portal Services
-
-## Search
-
-The homepage search is live and searches:
-
-- Service name
-- Service ID
-- Description
-- JSON `tags`
-- Category name
-
-To make a service easier to find, add keywords:
-
-```json
-"tags": ["PAN", "Permanent Account Number", "NSDL", "PAN apply"]
-```
-
-The search works without changing the HTML.
+After the one-time code deployment and Supabase setup, normal content/data changes are saved to Supabase and do not require another deploy. Changes to code, layout or new features still require a deployment.

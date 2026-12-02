@@ -1,11 +1,6 @@
-const APP = {
-  data: null,
-  modal: null,
-  allServices: [],
-  elements: {}
-};
+const APP = { data: null, modal: null, allServices: [], elements: {}, supabase: null, profile: null, user: null };
 
-document.addEventListener("DOMContentLoaded", async () => {
+ document.addEventListener("DOMContentLoaded", async () => {
   APP.elements = {
     html: document.documentElement,
     serviceContainer: document.getElementById("serviceContainer"),
@@ -18,20 +13,270 @@ document.addEventListener("DOMContentLoaded", async () => {
     backToTop: document.getElementById("backToTop"),
     progress: document.getElementById("topProgress")
   };
-
   initTheme();
   bindGlobalEvents();
-
-  try {
-    const response = await fetch("data/services.json", { cache: "no-store" });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    APP.data = await response.json();
-    renderApp(APP.data);
-  } catch (error) {
-    console.error(error);
-    showLoadError();
+  bindAuthForms();
+  const cfg = window.SUPABASE_CONFIG || {};
+  if (!window.supabase || !cfg.url || !cfg.anonKey || cfg.url.includes("YOUR_") || cfg.anonKey.includes("YOUR_")) {
+    document.getElementById("supabaseSetupWarning")?.classList.remove("d-none");
+    showAuthNotice("Supabase configuration ଏପର୍ଯ୍ୟନ୍ତ ହୋଇନାହିଁ। README ର Setup Guide ଦେଖନ୍ତୁ।", "error");
+    return;
   }
+  APP.supabase = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  APP.supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      document.getElementById("authGate")?.classList.remove("d-none");
+      document.getElementById("portalApp")?.classList.add("d-none");
+      setTimeout(() => showAuthForm("updatePassword"), 0);
+    } else if (session?.user) setTimeout(() => enterPortal(session.user), 0);
+    else showAuthGate();
+  });
+  const { data: { session } } = await APP.supabase.auth.getSession();
+  if (session?.user) await enterPortal(session.user); else showAuthGate();
 });
+
+function bindAuthForms() {
+  document.getElementById("showRegister")?.addEventListener("click", () => showAuthForm("register"));
+  document.getElementById("showForgot")?.addEventListener("click", () => showAuthForm("forgot"));
+  document.getElementById("showLoginFromRegister")?.addEventListener("click", () => showAuthForm("login"));
+  document.getElementById("showLoginFromForgot")?.addEventListener("click", () => showAuthForm("login"));
+  document.getElementById("loginForm")?.addEventListener("submit", loginCustomer);
+  document.getElementById("registerForm")?.addEventListener("submit", registerCustomer);
+  document.getElementById("forgotForm")?.addEventListener("submit", sendPasswordReset);
+  document.getElementById("updatePasswordForm")?.addEventListener("submit", updatePassword);
+  document.getElementById("logoutButton")?.addEventListener("click", async () => { await APP.supabase?.auth.signOut(); });
+  document.getElementById("refreshCustomers")?.addEventListener("click", loadCustomers);
+  document.getElementById("cmsSaveButton")?.addEventListener("click", saveCmsContent);
+  document.getElementById("cmsReloadButton")?.addEventListener("click", async () => { await loadCmsContent(); renderApp(APP.data); populateCmsForm(); });
+  document.getElementById("cmsUploadButton")?.addEventListener("click", uploadCmsAsset);
+}
+
+function showAuthForm(name) {
+  ["loginForm", "registerForm", "forgotForm", "updatePasswordForm"].forEach(id => document.getElementById(id)?.classList.toggle("d-none", id !== `${name}Form`));
+  const headings = { login: ["Welcome Back", "Username ଓ Password ଦେଇ ଆପଣଙ୍କ Online Services ଖୋଲନ୍ତୁ।"], register: ["Create Customer Account", "ନିଜର Customer ID ତିଆରି କରି ସମସ୍ତ Service ବ୍ୟବହାର କରନ୍ତୁ।"], forgot: ["Password Help", "Password Reset ପାଇଁ Admin ଙ୍କ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।"], updatePassword: ["Choose New Password", "ଆପଣଙ୍କ Account ପାଇଁ ନୂଆ Password ସେଟ୍ କରନ୍ତୁ।"] };
+  setText("authHeading", headings[name][0]); setText("authSubheading", headings[name][1]); showAuthNotice("");
+}
+
+function showAuthNotice(message, type = "success") {
+  const box = document.getElementById("authNotice"); if (!box) return;
+  box.textContent = message; box.className = message ? `auth-notice ${type}` : "auth-notice d-none";
+}
+
+function setFormBusy(form, busy, label) {
+  const button = form?.querySelector('button[type="submit"]'); if (!button) return;
+  button.disabled = busy; if (busy) { button.dataset.oldText = button.innerHTML; button.textContent = label || "Please wait..."; }
+  else if (button.dataset.oldText) { button.innerHTML = button.dataset.oldText; delete button.dataset.oldText; }
+}
+
+async function loginCustomer(event) {
+  event.preventDefault(); const form = event.currentTarget; setFormBusy(form, true, "Logging in..."); showAuthNotice("");
+  try {
+    const loginValue = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginValue);
+    const username = normalizeUsername(loginValue);
+    if (!isEmail && !isValidUsername(username)) throw new Error("Username କିମ୍ବା Admin Email ID ଠିକ୍ ଭାବେ ଲେଖନ୍ତୁ।");
+    const loginEmail = isEmail ? loginValue.toLowerCase() : usernameToAuthEmail(username);
+    const { error } = await APP.supabase.auth.signInWithPassword({ email: loginEmail, password }); if (error) throw error;
+  } catch (e) { showAuthNotice(authError(e), "error"); }
+  finally { setFormBusy(form, false); }
+}
+
+async function registerCustomer(event) {
+  event.preventDefault(); const form = event.currentTarget; setFormBusy(form, true, "Creating account..."); showAuthNotice("");
+  try {
+    const full_name = document.getElementById("registerName").value.trim(); const username = normalizeUsername(document.getElementById("registerUsername").value); const contact_email = document.getElementById("registerContactEmail").value.trim(); const password = document.getElementById("registerPassword").value;
+    if (!isValidUsername(username)) throw new Error("Username 4-30 ଅକ୍ଷର ହେବା ଦରକାର। କେବଳ English letter, number, dot, underscore, hyphen ବ୍ୟବହାର କରନ୍ତୁ।");
+    if (password.length < 8) throw new Error("Password ଅତିକମରେ 8 ଅକ୍ଷର ରଖନ୍ତୁ।");
+    const { data, error } = await APP.supabase.auth.signUp({ email: usernameToAuthEmail(username), password, options: { data: { full_name, username, contact_email } } });
+    if (error) throw error;
+    if (data.session) showAuthNotice(`Registration ସଫଳ! ଆପଣଙ୍କ Customer ID: ${username} । ଏହାକୁ ସୁରକ୍ଷିତ ରଖନ୍ତୁ।`);
+    else showAuthNotice("Account ତିଆରି ହୋଇଛି। Supabase Email Confirmation OFF କରିଛନ୍ତି କି ଯାଞ୍ଚ କରନ୍ତୁ; Admin ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।");
+  } catch (e) { showAuthNotice(authError(e), "error"); }
+  finally { setFormBusy(form, false); }
+}
+
+async function sendPasswordReset(event) {
+  event.preventDefault();
+  showAuthNotice("Username-based Login ରେ self-service Email Reset ଉପଲବ୍ଧ ନାହିଁ। ଆପଣଙ୍କ Customer ID କହି Admin ଙ୍କଠାରୁ Password Reset କରାନ୍ତୁ।", "error");
+}
+
+async function updatePassword(event) {
+  event.preventDefault(); const form = event.currentTarget; setFormBusy(form, true, "Updating..."); showAuthNotice("");
+  try {
+    const password = document.getElementById("newPassword").value;
+    const confirm = document.getElementById("confirmNewPassword").value;
+    if (password !== confirm) throw new Error("ଦୁଇଟି Password ମେଳ ଖାଉନାହିଁ।");
+    const { error } = await APP.supabase.auth.updateUser({ password }); if (error) throw error;
+    showAuthNotice("Password ସଫଳତାର ସହିତ ବଦଳିଗଲା। ଏବେ Login କରନ୍ତୁ।");
+    await APP.supabase.auth.signOut(); showAuthForm("login"); showAuthNotice("Password ସଫଳତାର ସହିତ ବଦଳିଗଲା। ନୂଆ Password ଦେଇ Login କରନ୍ତୁ।");
+  } catch (e) { showAuthNotice(authError(e), "error"); }
+  finally { setFormBusy(form, false); }
+}
+
+function normalizeUsername(value) { return String(value || "").trim().toLowerCase(); }
+function isValidUsername(value) { return /^[a-z0-9._-]{4,30}$/.test(value); }
+// Supabase Auth accepts email/password. A reserved synthetic address maps each username to a unique Auth identity.
+// Email confirmation MUST be disabled for this username-only login design.
+function usernameToAuthEmail(username) { return `${username}@login.onlinesevajls.com`; }
+
+function authError(error) {
+  const msg = String(error?.message || "Something went wrong");
+  if (/invalid login credentials/i.test(msg)) return "Username କିମ୍ବା Password ଠିକ୍ ନୁହେଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+  if (/email not confirmed/i.test(msg)) return "Supabase ର Email Confirmation OFF କରନ୍ତୁ। Username Login ପାଇଁ ଏହା ଆବଶ୍ୟକ।";
+  if (/already registered/i.test(msg)) return "ଏହି Username ପୂର୍ବରୁ ବ୍ୟବହୃତ ହୋଇଛି। ଅନ୍ୟ Username ବାଛନ୍ତୁ।";
+  return msg;
+}
+
+function showAuthGate() {
+  document.getElementById("authGate")?.classList.remove("d-none"); document.getElementById("portalApp")?.classList.add("d-none");
+  document.getElementById("adminPanel")?.classList.add("d-none"); showAuthForm("login");
+}
+
+async function enterPortal(user) {
+  if (!APP.supabase || !user) return;
+  try {
+    const { data: profile, error } = await APP.supabase.from("profiles").select("id, full_name, username, contact_email, role, is_active").eq("id", user.id).single();
+    if (error) throw error;
+    if (!profile.is_active) { await APP.supabase.auth.signOut(); setTimeout(() => showAuthNotice("ଆପଣଙ୍କ Account ବର୍ତ୍ତମାନ Inactive ଅଛି। Admin ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।", "error"), 100); return; }
+    APP.user = user; APP.profile = profile;
+    document.getElementById("authGate")?.classList.add("d-none"); document.getElementById("portalApp")?.classList.remove("d-none");
+    setText("signedInName", profile.username ? `${profile.full_name || "Customer"} (${profile.username})` : (profile.full_name || user.email || "Customer")); setText("signedInRole", profile.role === "admin" ? "ADMIN" : "CUSTOMER");
+    document.getElementById("adminPanel")?.classList.toggle("d-none", profile.role !== "admin");
+    if (profile.role === "admin") { await loadCustomers(); document.getElementById("contentAdminPanel")?.classList.remove("d-none"); }
+    if (!APP.data) {
+      const response = await fetch("data/services.json", { cache: "no-store" }); if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      APP.data = await response.json(); await loadCmsContent(); renderApp(APP.data); populateCmsForm();
+    }
+  } catch (e) {
+    console.error(e); await APP.supabase.auth.signOut(); showAuthNotice("Customer Profile ମିଳିଲା ନାହିଁ। Supabase SQL Setup ସଠିକ୍ କରନ୍ତୁ।", "error");
+  }
+}
+
+async function loadCustomers() {
+  const body = document.getElementById("customerRows"); const msg = document.getElementById("adminMessage"); if (!body || APP.profile?.role !== "admin") return;
+  body.innerHTML = '<tr><td colspan="4">Loading...</td></tr>'; msg.textContent = "";
+  const { data, error } = await APP.supabase.from("profiles").select("id, full_name, username, contact_email, role, is_active, created_at").order("created_at", { ascending: false });
+  if (error) { body.innerHTML = '<tr><td colspan="4">Customer list ଖୋଲିହେଲା ନାହିଁ। RLS Policy ଯାଞ୍ଚ କରନ୍ତୁ।</td></tr>'; return; }
+  if (!data?.length) { body.innerHTML = '<tr><td colspan="4">କୌଣସି Customer ନାହାନ୍ତି।</td></tr>'; return; }
+  body.innerHTML = data.map(c => `<tr><td>${escapeHtml(c.full_name || "Customer")}${c.role === "admin" ? ' <span class="admin-tag">ADMIN</span>' : ""}</td><td>${escapeHtml(c.username || "")}</td><td><span class="status-pill ${c.is_active ? "active" : "inactive"}">${c.is_active ? "Active" : "Inactive"}</span></td><td>${c.role === "admin" ? "—" : `<div class="customer-actions"><button class="customer-toggle ${c.is_active ? "disable" : "enable"}" data-id="${escapeAttr(c.id)}" data-active="${c.is_active ? "true" : "false"}">${c.is_active ? "Deactivate" : "Activate"}</button><button class="customer-delete" data-id="${escapeAttr(c.id)}" data-name="${escapeAttr(c.full_name || c.username || "Customer")}">Delete</button></div>`}</td></tr>`).join("");
+  body.querySelectorAll(".customer-toggle").forEach(button => button.addEventListener("click", () => updateCustomerStatus(button.dataset.id, button.dataset.active !== "true")));
+  body.querySelectorAll(".customer-delete").forEach(button => button.addEventListener("click", () => deleteCustomer(button.dataset.id, button.dataset.name)));
+}
+
+async function updateCustomerStatus(id, is_active) {
+  const { error } = await APP.supabase.from("profiles").update({ is_active }).eq("id", id);
+  const msg = document.getElementById("adminMessage"); msg.textContent = error ? `Update failed: ${error.message}` : `Customer account ${is_active ? "Activated" : "Deactivated"}.`;
+  if (!error) await loadCustomers();
+}
+
+async function deleteCustomer(id, customerName) {
+  if (APP.profile?.role !== "admin") return;
+  const confirmed = window.confirm(`"${customerName}" ଙ୍କ Customer Account ସ୍ଥାୟୀ ଭାବେ Delete କରିବେ କି? ଏହା ପୁଣି ଫେରାଇ ଆଣିହେବ ନାହିଁ।`);
+  if (!confirmed) return;
+  const msg = document.getElementById("adminMessage");
+  msg.textContent = "Deleting customer account...";
+  const { error } = await APP.supabase.rpc("admin_delete_customer", { target_user_id: id });
+  if (error) {
+    msg.textContent = `Delete failed: ${error.message}. Supabase ର customer-delete-function.sql migration ଚଲାଇଛନ୍ତି କି ଯାଞ୍ଚ କରନ୍ତୁ।`;
+    return;
+  }
+  msg.textContent = `Customer "${customerName}" ସଫଳତାର ସହିତ Delete ହୋଇଛନ୍ତି।`;
+  await loadCustomers();
+}
+
+
+async function loadCmsContent() {
+  try {
+    const {data,error}=await APP.supabase.from("site_content").select("config,categories,banners").eq("id","main").maybeSingle();
+    if(error) throw error;
+    if(data){
+      const old=APP.data.config, next=data.config||{};
+      APP.data.config={...old,...next,brand:{...old.brand,...(next.brand||{})},contact:{...old.contact,...(next.contact||{})},hero:{...old.hero,...(next.hero||{})},footer:{...old.footer,...(next.footer||{})},about:{...(old.about||{}),...(next.about||{})},founder:{...(old.founder||{}),...(next.founder||{})},seo:{...(old.seo||{}),...(next.seo||{})}};
+      if(Array.isArray(data.categories)&&data.categories.length) APP.data.categories=data.categories;
+      APP.data.banners=Array.isArray(data.banners)?data.banners:[];
+    }
+  }catch(e){console.warn("CMS unavailable; local defaults used.",e.message);APP.data.banners=APP.data.banners||[];}
+}
+function renderAboutContent(c){
+ const a=c.about||{},f=c.founder||{};
+ setText("aboutTitle",a.title||"About Online Solution");
+ setText("aboutDescription",a.description||"Online Solution provides digital service assistance and online application support.");
+ setText("founderName",f.name||"RAJEEB SAHU");setText("founderRole",f.role||"Founder");
+ setText("founderBio",f.bio||"Building Online Solution and learning new digital technologies.");
+ const img=document.getElementById("founderImage");
+ if(img){if(f.image){img.src=f.image;img.classList.remove("d-none");}else img.classList.add("d-none");}
+}
+function renderSiteNotice(notice){
+  const host=document.getElementById("siteNotice");if(!host)return;
+  const message=String(notice.text||"").trim();
+  if(!message){host.classList.add("d-none");host.textContent="";return;}
+  host.textContent=message;
+  if(notice.link){const link=document.createElement("a");link.href=notice.link;link.target="_blank";link.rel="noopener";link.textContent=" View details";host.appendChild(link);}
+  host.classList.remove("d-none");
+}
+
+function renderSiteBanners(banners){
+ const host=document.getElementById("promoBanners");if(!host)return;
+ const now=Date.now();
+ const active=(banners||[]).filter(b=>b&&b.enabled!==false&&(!b.starts_at||new Date(b.starts_at).getTime()<=now)&&(!b.ends_at||new Date(b.ends_at).getTime()>=now));
+ host.innerHTML=active.map(b=>{
+  let out='<article class="cms-promo-banner">';
+  if(b.image_url)out+='<img src="'+escapeAttr(b.image_url)+'" alt="'+escapeAttr(b.title||"Promotion")+'" loading="lazy">';
+  out+='<div class="cms-promo-copy"><h2>'+escapeHtml(b.title||"")+'</h2><p>'+escapeHtml(b.subtitle||"")+'</p>';
+  if(b.link_url)out+='<a href="'+escapeAttr(b.link_url)+'" target="_blank" rel="noopener">View details</a>';
+  return out+'</div></article>';
+ }).join("");
+ host.classList.toggle("d-none",active.length===0);
+}
+function applySeoSettings(seo){
+ if(seo.title)document.title=seo.title;
+ const d=document.querySelector('meta[name="description"]');if(d&&seo.description)d.setAttribute("content",seo.description);
+}
+function populateCmsForm(){
+ if(APP.profile?.role!=="admin"||!APP.data)return;
+ const c=APP.data.config||{},b=c.brand||{},h=c.hero||{},p=c.contact||{},a=c.about||{},f=c.founder||{},s=c.seo||{};
+ const vals={cmsBrandName:b.name,cmsTagline:b.tagline,cmsLogoText:b.logoText,cmsLogoUrl:b.logoUrl,cmsHeroTitle:h.title,cmsHeroSubtitle:h.subtitle,cmsPhone:p.phone,cmsWhatsapp:p.whatsappNumber,cmsEmail:p.email,cmsFooterNote:(c.footer||{}).note,cmsNoticeText:(c.notice||{}).text,cmsNoticeLink:(c.notice||{}).link,cmsAboutTitle:a.title,cmsAboutText:a.description,cmsFounderName:f.name||"RAJEEB SAHU",cmsFounderRole:f.role||"Founder",cmsFounderBio:f.bio,cmsFounderImage:f.image,cmsSeoTitle:s.title,cmsSeoDescription:s.description};
+ Object.keys(vals).forEach(id=>{const el=document.getElementById(id);if(el)el.value=vals[id]||"";});
+ const sj=document.getElementById("cmsServicesJson"),bj=document.getElementById("cmsBannersJson");
+ if(sj)sj.value=JSON.stringify(APP.data.categories,null,2);if(bj)bj.value=JSON.stringify(APP.data.banners||[],null,2);
+}
+function cmsVal(id){return document.getElementById(id)?.value?.trim()||"";}
+async function saveCmsContent(){
+ if(APP.profile?.role!=="admin")return;
+ const msg=document.getElementById("cmsMessage");
+ try{
+  const cats=JSON.parse(document.getElementById("cmsServicesJson").value),banners=JSON.parse(document.getElementById("cmsBannersJson").value);
+  if(!Array.isArray(cats)||!Array.isArray(banners))throw new Error("Services ଓ Banners JSON ରେ Array ହେବା ଦରକାର।");
+  const c=APP.data.config;
+  c.brand={...c.brand,name:cmsVal("cmsBrandName"),tagline:cmsVal("cmsTagline"),logoText:cmsVal("cmsLogoText"),logoUrl:cmsVal("cmsLogoUrl")};
+  c.hero={...c.hero,title:cmsVal("cmsHeroTitle"),subtitle:cmsVal("cmsHeroSubtitle")};
+  c.contact={...c.contact,phone:cmsVal("cmsPhone"),whatsappNumber:cmsVal("cmsWhatsapp"),email:cmsVal("cmsEmail")};
+  c.footer={...c.footer,note:cmsVal("cmsFooterNote")};
+   c.notice={text:cmsVal("cmsNoticeText"),link:cmsVal("cmsNoticeLink")};
+  c.about={title:cmsVal("cmsAboutTitle"),description:cmsVal("cmsAboutText")};
+  c.founder={name:cmsVal("cmsFounderName"),role:cmsVal("cmsFounderRole"),bio:cmsVal("cmsFounderBio"),image:cmsVal("cmsFounderImage")};
+  c.seo={title:cmsVal("cmsSeoTitle"),description:cmsVal("cmsSeoDescription")};
+  const {error}=await APP.supabase.from("site_content").upsert({id:"main",config:c,categories:cats,banners,updated_at:new Date().toISOString()},{onConflict:"id"});
+  if(error)throw error;
+  APP.data.categories=cats;APP.data.banners=banners;renderApp(APP.data);
+  msg.textContent="Website content Save ହେଲା। Live page refresh କଲେ ନୂଆ content ଦେଖାଯିବ।";
+ }catch(e){msg.textContent="Save ହୋଇନାହିଁ: "+e.message;}
+}
+async function uploadCmsAsset(){
+ if(APP.profile?.role!=="admin")return;
+ const file=document.getElementById("cmsAssetFile")?.files?.[0],msg=document.getElementById("cmsUploadMessage");
+ if(!file){msg.textContent="ପ୍ରଥମେ image ବାଛନ୍ତୁ।";return;}
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){msg.textContent="PNG, JPG, WEBP କିମ୍ବା GIF image ବାଛନ୍ତୁ।";return;}
+ if(file.size>5242880){msg.textContent="Image 5 MB ଠାରୁ କମ୍ ହେବା ଦରକାର।";return;}
+ const path="uploads/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+ const {error}=await APP.supabase.storage.from("site-assets").upload(path,file,{upsert:true,contentType:file.type});
+ if(error){msg.textContent="Upload failed: "+error.message;return;}
+ const url=APP.supabase.storage.from("site-assets").getPublicUrl(path).data.publicUrl;
+ document.getElementById("cmsUploadedUrl").value=url;
+ if(!document.getElementById("cmsFounderImage").value)document.getElementById("cmsFounderImage").value=url;
+ msg.textContent="Image upload ସଫଳ। URL କୁ ଆବଶ୍ୟକ field ରେ copy କରନ୍ତୁ।";
+}
 
 function initTheme() {
   const saved = localStorage.getItem("row-theme");
@@ -96,8 +341,10 @@ function renderApp(data) {
   document.title = `${config.brand.name} | Digital Service Portal`;
   setText("brandName", config.brand.name);
   setText("brandTagline", config.brand.tagline);
-  setText("brandMark", config.brand.logoText);
-  setText("footerMark", config.brand.logoText);
+  const brandMark=document.getElementById("brandMark");
+  if(brandMark){brandMark.innerHTML=config.brand.logoUrl?`<img src="${escapeAttr(config.brand.logoUrl)}" alt="">`:escapeHtml(config.brand.logoText||"OSD");}
+  const footerMark=document.getElementById("footerMark");
+  if(footerMark){footerMark.innerHTML=config.brand.logoUrl?`<img src="${escapeAttr(config.brand.logoUrl)}" alt="">`:escapeHtml(config.brand.logoText||"OSD");}
   setText("footerName", config.brand.name);
   setText("copyrightName", config.brand.name);
   setText("footerPhone", config.contact.phone);
@@ -115,8 +362,12 @@ function renderApp(data) {
   });
 
   setText("year", new Date().getFullYear());
+  renderSiteNotice(config.notice||{});
   renderCategoryNav(categories);
   renderCategories(categories);
+  renderAboutContent(config);
+  renderSiteBanners(data.banners || []);
+  applySeoSettings(config.seo || {});
 }
 
 function renderCategoryNav(categories) {
@@ -184,6 +435,8 @@ function serviceCard(service) {
   const badge = service.badge
     ? `<span class="service-badge badge-${escapeAttr(service.badge)}">${escapeHtml(service.badge)}</span>`
     : "";
+  const priceValue=service.priceText || (service.price!==undefined && service.price!==null && service.price!=="" ? `₹${service.price}` : "");
+  const priceMarkup=priceValue?`<div class="service-price">${escapeHtml(priceValue)}</div>`:"";
 
   const icon = service.image
     ? `<img src="${escapeAttr(service.image)}" alt="" style="width:36px;height:36px;object-fit:contain">`
@@ -195,6 +448,7 @@ function serviceCard(service) {
       <div class="service-icon">${icon}</div>
       <div class="service-name">${escapeHtml(service.name)}</div>
       <div class="service-desc">${escapeHtml(service.description || "")}</div>
+      ${priceMarkup}
       <i class="bi bi-arrow-right service-arrow"></i>
     </article>
   `;
@@ -211,6 +465,8 @@ function openService(service) {
   setText("modalTitle", service.name);
   setText("modalCategory", category);
   setText("modalDescription", service.description || "Online service assistance available.");
+  const priceValue=service.priceText || (service.price!==undefined && service.price!==null && service.price!=="" ? `₹${service.price}` : "");
+  const priceEl=document.getElementById("modalPrice");if(priceEl){priceEl.textContent=priceValue;priceEl.classList.toggle("d-none",!priceValue);}
 
   const official = document.getElementById("modalOfficial");
   const whatsapp = document.getElementById("modalWhatsapp");
