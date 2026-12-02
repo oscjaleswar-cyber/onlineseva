@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Online Solution in Jaleswar, Odisha offers assistance with online applications, Aadhaar, PAN, voter ID, certificates, PDF tools, ID card printing and digital design.">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Online Solution">
   <meta property="og:title" content="Online Solution | Online Services in Jaleswar, Odisha">
   <meta property="og:description" content="Online application assistance, certificates, Aadhaar, PAN, voter ID, PDF tools, ID card printing and digital design in Jaleswar, Odisha.">
-  <meta property="og:url" content="https://onlinesevajls.netlify.app/">
+  <link rel="canonical" href="https://onlinesevajls.netlify.app/portal">
+  <meta property="og:url" content="https://onlinesevajls.netlify.app/portal">
   <meta name="twitter:card" content="summary">
   <title>Customer Portal Login | Online Solution Dunia</title>
 
@@ -59,10 +60,10 @@
  <div class="admin-panel-head"><div><h2><i class="bi bi-sliders"></i> Website Content Manager</h2><p>Website ର text, offers, banners, services ଓ profile ଏଠାରୁ update କରନ୍ତୁ।</p></div><button id="cmsReloadButton" type="button">Reload</button></div>
  <div id="cmsMessage" class="admin-message" aria-live="polite"></div>
  <div class="cms-grid">
-  <label>Brand Name<input id="cmsBrandName" type="text"></label><label>Tagline<input id="cmsTagline" type="text"></label><label>Logo Text<input id="cmsLogoText" type="text"></label>
+  <label>Brand Name<input id="cmsBrandName" type="text"></label><label>Tagline<input id="cmsTagline" type="text"></label><label>Logo Text<input id="cmsLogoText" type="text"></label><label class="cms-wide">Logo Image URL<input id="cmsLogoUrl" type="url" placeholder="Uploaded image URL"></label>
   <label>Hero Heading<input id="cmsHeroTitle" type="text"></label><label class="cms-wide">Hero Description<textarea id="cmsHeroSubtitle" rows="2"></textarea></label>
   <label>Phone<input id="cmsPhone" type="text"></label><label>WhatsApp Number<input id="cmsWhatsapp" type="text"></label><label>Email<input id="cmsEmail" type="email"></label>
-  <label>Footer Note<textarea id="cmsFooterNote" rows="2"></textarea></label>
+  <label>Footer Note<textarea id="cmsFooterNote" rows="2"></textarea></label><label class="cms-wide">Website Notice / Announcement<textarea id="cmsNoticeText" rows="2" placeholder="Festival notice, important update..."></textarea></label><label>Notice Link<input id="cmsNoticeLink" type="url" placeholder="Optional URL"></label>
   <label>About Heading<input id="cmsAboutTitle" type="text"></label><label class="cms-wide">About Description<textarea id="cmsAboutText" rows="3"></textarea></label>
   <label>Founder Name<input id="cmsFounderName" type="text"></label><label>Founder Role<input id="cmsFounderRole" type="text"></label><label class="cms-wide">Founder Bio<textarea id="cmsFounderBio" rows="3"></textarea></label><label class="cms-wide">Founder Image URL<input id="cmsFounderImage" type="url"></label>
   <label>SEO Title<input id="cmsSeoTitle" type="text"></label><label class="cms-wide">SEO Description<textarea id="cmsSeoDescription" rows="2"></textarea></label>
@@ -73,6 +74,7 @@
  <button id="cmsSaveButton" class="cms-save" type="button"><i class="bi bi-cloud-check"></i> Save & Publish Website Changes</button>
 </section>
   <div id="topProgress"></div>
+  <div id="siteNotice" class="site-notice d-none" role="status"></div>
 
   <nav class="navbar navbar-expand-lg sticky-top portal-nav">
     <div class="container-fluid portal-container">
