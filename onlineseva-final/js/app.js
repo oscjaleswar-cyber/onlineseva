@@ -434,6 +434,8 @@ function serviceCard(service) {
   const badge = service.badge
     ? `<span class="service-badge badge-${escapeAttr(service.badge)}">${escapeHtml(service.badge)}</span>`
     : "";
+  const priceValue=service.priceText || (service.price!==undefined && service.price!==null && service.price!=="" ? `₹${service.price}` : "");
+  const priceMarkup=priceValue?`<div class="service-price">${escapeHtml(priceValue)}</div>`:"";
 
   const icon = service.image
     ? `<img src="${escapeAttr(service.image)}" alt="" style="width:36px;height:36px;object-fit:contain">`
@@ -445,6 +447,7 @@ function serviceCard(service) {
       <div class="service-icon">${icon}</div>
       <div class="service-name">${escapeHtml(service.name)}</div>
       <div class="service-desc">${escapeHtml(service.description || "")}</div>
+      ${priceMarkup}
       <i class="bi bi-arrow-right service-arrow"></i>
     </article>
   `;
@@ -461,6 +464,8 @@ function openService(service) {
   setText("modalTitle", service.name);
   setText("modalCategory", category);
   setText("modalDescription", service.description || "Online service assistance available.");
+  const priceValue=service.priceText || (service.price!==undefined && service.price!==null && service.price!=="" ? `₹${service.price}` : "");
+  const priceEl=document.getElementById("modalPrice");if(priceEl){priceEl.textContent=priceValue;priceEl.classList.toggle("d-none",!priceValue);}
 
   const official = document.getElementById("modalOfficial");
   const whatsapp = document.getElementById("modalWhatsapp");
