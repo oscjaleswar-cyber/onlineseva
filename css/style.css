@@ -1453,3 +1453,4 @@ a {
 .service-manager-save button{padding:11px 16px}
 @media(max-width:800px){.service-manager-grid{grid-template-columns:1fr}.service-manager-heading{align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.service-form-top,.service-form-fields{grid-template-columns:1fr}.service-manager .service-wide{grid-column:auto}.service-manager-save{align-items:flex-start;flex-direction:column}}
+.service-category-create{display:flex;gap:8px;margin:12px 0}.service-category-create input{flex:1}.service-category-create button{white-space:nowrap;border:1px solid #cfe0ee;border-radius:9px;padding:9px 12px;background:#eef6fc;color:#155e91;font-size:11px;font-weight:800}
