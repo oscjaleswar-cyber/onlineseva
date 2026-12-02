@@ -1,17 +1,18 @@
-# Online Solution — merged portal
+# ONLINE SOLUTION — Final Netlify Website
 
-This folder combines the public-facing ROW services catalogue and the Supabase username/email login with the Admin Panel.
+## Deploy
+This folder is the Netlify publish directory. No build command is required.
+The root page redirects visitors to the existing /portal website.
 
-## Deployment
-Set the Netlify publish directory to:
-`onlineseva-final`
+## Dynamic CMS (one-time setup)
+1. Open Supabase Dashboard → SQL Editor.
+2. Ensure the existing profile/auth setup and username-login migration have been run.
+3. Run cms-setup.sql once.
+4. Confirm your own profile has role admin and is_active = true.
+5. Deploy this folder to Netlify.
 
-No build command is required for this static site.
+## Admin CMS
+Log in to the existing portal using your current Admin account. Website Content Manager appears below Customer Management.
+Update brand, hero, contact, footer, About/Founder, SEO fields; upload images; edit services/categories JSON; publish festival and offer banners with start/end dates. Changes are stored in Supabase and appear live without redeploy.
 
-## Login
-- Existing Admin: use the existing Supabase email address and password.
-- Customers: use their username/customer ID and password.
-- New customer registrations continue to use username-based Supabase Auth identities.
-
-## Supabase
-The project configuration is in `js/supabase-config.js`. Keep only the Supabase publishable/anon key in browser code. Never add a service-role key here.
+Content/data changes do not require redeploy. New features, layout or code changes still require a deploy. Never put a service_role key in browser files.
