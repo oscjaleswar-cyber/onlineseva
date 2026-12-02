@@ -129,27 +129,46 @@ function authError(error) {
 }
 
 function showAuthGate() {
-  document.getElementById("authGate")?.classList.remove("d-none"); document.getElementById("portalApp")?.classList.add("d-none");
-  document.getElementById("adminPanel")?.classList.add("d-none"); showAuthForm("login");
+  APP.profile = null;
+  APP.user = null;
+  document.getElementById("authGate")?.classList.remove("d-none");
+  document.getElementById("portalApp")?.classList.add("d-none");
+  document.getElementById("adminPanel")?.classList.add("d-none");
+  document.getElementById("contentAdminPanel")?.classList.add("d-none");
+  showAuthForm("login");
 }
 
 async function enterPortal(user) {
   if (!APP.supabase || !user) return;
   try {
+    // Hide privileged panels before checking the new session's database role.
+    document.getElementById("adminPanel")?.classList.add("d-none");
+    document.getElementById("contentAdminPanel")?.classList.add("d-none");
     const { data: profile, error } = await APP.supabase.from("profiles").select("id, full_name, username, contact_email, role, is_active").eq("id", user.id).single();
     if (error) throw error;
     if (!profile.is_active) { await APP.supabase.auth.signOut(); setTimeout(() => showAuthNotice("ଆପଣଙ୍କ Account ବର୍ତ୍ତମାନ Inactive ଅଛି। Admin ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।", "error"), 100); return; }
     APP.user = user; APP.profile = profile;
-    document.getElementById("authGate")?.classList.add("d-none"); document.getElementById("portalApp")?.classList.remove("d-none");
-    setText("signedInName", profile.username ? `${profile.full_name || "Customer"} (${profile.username})` : (profile.full_name || user.email || "Customer")); setText("signedInRole", profile.role === "admin" ? "ADMIN" : "CUSTOMER");
-    document.getElementById("adminPanel")?.classList.toggle("d-none", profile.role !== "admin");
-    if (profile.role === "admin") { await loadCustomers(); document.getElementById("contentAdminPanel")?.classList.remove("d-none"); }
+    const isAdmin = profile.role === "admin";
+    document.getElementById("authGate")?.classList.add("d-none");
+    document.getElementById("portalApp")?.classList.remove("d-none");
+    setText("signedInName", profile.username ? `${profile.full_name || "Customer"} (${profile.username})` : (profile.full_name || user.email || "Customer"));
+    setText("signedInRole", isAdmin ? "ADMIN" : "CUSTOMER");
+    document.getElementById("adminPanel")?.classList.toggle("d-none", !isAdmin);
+    document.getElementById("contentAdminPanel")?.classList.toggle("d-none", !isAdmin);
+    if (isAdmin) await loadCustomers();
     if (!APP.data) {
-      const response = await fetch("data/services.json", { cache: "no-store" }); if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      APP.data = await response.json(); await loadCmsContent(); renderApp(APP.data); populateCmsForm();
+      const response = await fetch("data/services.json", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      APP.data = await response.json();
     }
+    // Public site content is loaded for rendering; the CMS editor itself remains admin-only.
+    await loadCmsContent();
+    renderApp(APP.data);
+    if (isAdmin) populateCmsForm();
   } catch (e) {
-    console.error(e); await APP.supabase.auth.signOut(); showAuthNotice("Customer Profile ମିଳିଲା ନାହିଁ। Supabase SQL Setup ସଠିକ୍ କରନ୍ତୁ।", "error");
+    console.error(e);
+    await APP.supabase.auth.signOut();
+    showAuthNotice("Customer Profile ମିଳିଲା ନାହିଁ। Supabase SQL Setup ସଠିକ୍ କରନ୍ତୁ।", "error");
   }
 }
 
