@@ -207,6 +207,15 @@ function renderAboutContent(c){
  const img=document.getElementById("founderImage");
  if(img){if(f.image){img.src=f.image;img.classList.remove("d-none");}else img.classList.add("d-none");}
 }
+function renderSiteNotice(notice){
+  const host=document.getElementById("siteNotice");if(!host)return;
+  const message=String(notice.text||"").trim();
+  if(!message){host.classList.add("d-none");host.textContent="";return;}
+  host.textContent=message;
+  if(notice.link){const link=document.createElement("a");link.href=notice.link;link.target="_blank";link.rel="noopener";link.textContent=" View details";host.appendChild(link);}
+  host.classList.remove("d-none");
+}
+
 function renderSiteBanners(banners){
  const host=document.getElementById("promoBanners");if(!host)return;
  const now=Date.now();
@@ -227,7 +236,7 @@ function applySeoSettings(seo){
 function populateCmsForm(){
  if(APP.profile?.role!=="admin"||!APP.data)return;
  const c=APP.data.config||{},b=c.brand||{},h=c.hero||{},p=c.contact||{},a=c.about||{},f=c.founder||{},s=c.seo||{};
- const vals={cmsBrandName:b.name,cmsTagline:b.tagline,cmsLogoText:b.logoText,cmsHeroTitle:h.title,cmsHeroSubtitle:h.subtitle,cmsPhone:p.phone,cmsWhatsapp:p.whatsappNumber,cmsEmail:p.email,cmsFooterNote:(c.footer||{}).note,cmsAboutTitle:a.title,cmsAboutText:a.description,cmsFounderName:f.name||"RAJEEB SAHU",cmsFounderRole:f.role||"Founder",cmsFounderBio:f.bio,cmsFounderImage:f.image,cmsSeoTitle:s.title,cmsSeoDescription:s.description};
+ const vals={cmsBrandName:b.name,cmsTagline:b.tagline,cmsLogoText:b.logoText,cmsLogoUrl:b.logoUrl,cmsHeroTitle:h.title,cmsHeroSubtitle:h.subtitle,cmsPhone:p.phone,cmsWhatsapp:p.whatsappNumber,cmsEmail:p.email,cmsFooterNote:(c.footer||{}).note,cmsNoticeText:(c.notice||{}).text,cmsNoticeLink:(c.notice||{}).link,cmsAboutTitle:a.title,cmsAboutText:a.description,cmsFounderName:f.name||"RAJEEB SAHU",cmsFounderRole:f.role||"Founder",cmsFounderBio:f.bio,cmsFounderImage:f.image,cmsSeoTitle:s.title,cmsSeoDescription:s.description};
  Object.keys(vals).forEach(id=>{const el=document.getElementById(id);if(el)el.value=vals[id]||"";});
  const sj=document.getElementById("cmsServicesJson"),bj=document.getElementById("cmsBannersJson");
  if(sj)sj.value=JSON.stringify(APP.data.categories,null,2);if(bj)bj.value=JSON.stringify(APP.data.banners||[],null,2);
@@ -240,10 +249,11 @@ async function saveCmsContent(){
   const cats=JSON.parse(document.getElementById("cmsServicesJson").value),banners=JSON.parse(document.getElementById("cmsBannersJson").value);
   if(!Array.isArray(cats)||!Array.isArray(banners))throw new Error("Services ଓ Banners JSON ରେ Array ହେବା ଦରକାର।");
   const c=APP.data.config;
-  c.brand={...c.brand,name:cmsVal("cmsBrandName"),tagline:cmsVal("cmsTagline"),logoText:cmsVal("cmsLogoText")};
+  c.brand={...c.brand,name:cmsVal("cmsBrandName"),tagline:cmsVal("cmsTagline"),logoText:cmsVal("cmsLogoText"),logoUrl:cmsVal("cmsLogoUrl")};
   c.hero={...c.hero,title:cmsVal("cmsHeroTitle"),subtitle:cmsVal("cmsHeroSubtitle")};
   c.contact={...c.contact,phone:cmsVal("cmsPhone"),whatsappNumber:cmsVal("cmsWhatsapp"),email:cmsVal("cmsEmail")};
   c.footer={...c.footer,note:cmsVal("cmsFooterNote")};
+   c.notice={text:cmsVal("cmsNoticeText"),link:cmsVal("cmsNoticeLink")};
   c.about={title:cmsVal("cmsAboutTitle"),description:cmsVal("cmsAboutText")};
   c.founder={name:cmsVal("cmsFounderName"),role:cmsVal("cmsFounderRole"),bio:cmsVal("cmsFounderBio"),image:cmsVal("cmsFounderImage")};
   c.seo={title:cmsVal("cmsSeoTitle"),description:cmsVal("cmsSeoDescription")};
@@ -331,7 +341,8 @@ function renderApp(data) {
   document.title = `${config.brand.name} | Digital Service Portal`;
   setText("brandName", config.brand.name);
   setText("brandTagline", config.brand.tagline);
-  setText("brandMark", config.brand.logoText);
+  const brandMark=document.getElementById("brandMark");
+  if(brandMark){brandMark.innerHTML=config.brand.logoUrl?`<img src="${escapeAttr(config.brand.logoUrl)}" alt="">`:escapeHtml(config.brand.logoText||"OSD");}
   setText("footerMark", config.brand.logoText);
   setText("footerName", config.brand.name);
   setText("copyrightName", config.brand.name);
@@ -350,6 +361,7 @@ function renderApp(data) {
   });
 
   setText("year", new Date().getFullYear());
+  renderSiteNotice(config.notice||{});
   renderCategoryNav(categories);
   renderCategories(categories);
   renderAboutContent(config);
