@@ -46,11 +46,11 @@ function bindAuthForms() {
   document.getElementById("updatePasswordForm")?.addEventListener("submit", updatePassword);
   document.getElementById("logoutButton")?.addEventListener("click", async () => { await APP.supabase?.auth.signOut(); });
   document.getElementById("refreshCustomers")?.addEventListener("click", loadCustomers);
-  document.getElementById("customersTab")?.addEventListener("click",()=>showAdminTab("customers"));
   document.getElementById("cmsTab")?.addEventListener("click",()=>showAdminTab("cms"));
+  bindServiceManager();
   document.getElementById("customerSearch")?.addEventListener("input",e=>renderCustomerRows(e.target.value));
   document.getElementById("cmsSaveButton")?.addEventListener("click", saveCmsContent);
-  document.getElementById("cmsReloadButton")?.addEventListener("click", async () => { await loadCmsContent(); renderApp(APP.data); populateCmsForm(); });
+  document.getElementById("cmsReloadButton")?.addEventListener("click", async () => { await loadCmsContent(); renderApp(APP.data); populateCmsForm(); renderServiceManager(); });
   document.getElementById("cmsUploadButton")?.addEventListener("click", uploadCmsAsset);
 }
 
@@ -146,7 +146,6 @@ async function enterPortal(user) {
   if (!APP.supabase || !user) return;
   try {
     // Hide privileged panels before checking the new session's database role.
-    document.getElementById("adminPanel")?.classList.add("d-none");
     document.getElementById("contentAdminPanel")?.classList.add("d-none");
     document.getElementById("adminWorkspace")?.classList.add("d-none");
     const { data: profile, error } = await APP.supabase.from("profiles").select("id, full_name, username, contact_email, role, is_active").eq("id", user.id).single();
@@ -158,11 +157,9 @@ async function enterPortal(user) {
     document.getElementById("portalApp")?.classList.remove("d-none");
     setText("signedInName", profile.username ? `${profile.full_name || "Customer"} (${profile.username})` : (profile.full_name || user.email || "Customer"));
     setText("signedInRole", isAdmin ? "ADMIN" : "CUSTOMER");
-    document.getElementById("adminPanel")?.classList.toggle("d-none", !isAdmin);
     document.getElementById("contentAdminPanel")?.classList.add("d-none");
     document.getElementById("adminWorkspace")?.classList.toggle("d-none", !isAdmin);
-    document.getElementById("adminPanel")?.classList.toggle("d-none", !isAdmin);
-    if (isAdmin) { showAdminTab("customers"); await loadCustomers(); }
+    if (isAdmin) showAdminTab("cms");
     if (!APP.data) {
       const response = await fetch("data/services.json", { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -171,7 +168,7 @@ async function enterPortal(user) {
     // Public site content is loaded for rendering; the CMS editor itself remains admin-only.
     await loadCmsContent();
     renderApp(APP.data);
-    if (isAdmin) populateCmsForm();
+    if (isAdmin) { populateCmsForm(); renderServiceManager(); }
   } catch (e) {
     console.error(e);
     await APP.supabase.auth.signOut();
@@ -207,14 +204,11 @@ function renderCustomerRows(query=""){
 }
 function showAdminTab(tab){
  if(APP.profile?.role!=="admin")return;
- const customers=tab==="customers";
- document.getElementById("adminPanel")?.classList.toggle("d-none",!customers);
- document.getElementById("contentAdminPanel")?.classList.toggle("d-none",customers);
- document.getElementById("customersTab")?.classList.toggle("active",customers);
- document.getElementById("cmsTab")?.classList.toggle("active",!customers);
- document.getElementById("customersTab")?.setAttribute("aria-selected",String(customers));
- document.getElementById("cmsTab")?.setAttribute("aria-selected",String(!customers));
- if(!customers)populateCmsForm();
+ document.getElementById("contentAdminPanel")?.classList.remove("d-none");
+ document.getElementById("cmsTab")?.classList.add("active");
+ document.getElementById("cmsTab")?.setAttribute("aria-selected","true");
+ populateCmsForm();
+ renderServiceManager();
 }
 
 async function updateCustomerStatus(id, is_active) {
@@ -238,6 +232,75 @@ async function deleteCustomer(id, customerName) {
   await loadCustomers();
 }
 
+
+
+function bindServiceManager(){
+ const ids=["smCategory","smExisting","smName","smId","smDescription","smIcon","smImage","smLink","smBadge","smTags","smEnabled"];
+ document.getElementById("smCategory")?.addEventListener("change",()=>renderServiceManager());
+ document.getElementById("smExisting")?.addEventListener("change",loadServiceIntoForm);
+ document.getElementById("smAddButton")?.addEventListener("click",()=>saveServiceToDraft("add"));
+ document.getElementById("smUpdateButton")?.addEventListener("click",()=>saveServiceToDraft("update"));
+ document.getElementById("smDeleteButton")?.addEventListener("click",deleteServiceFromDraft);
+ document.getElementById("smClearButton")?.addEventListener("click",clearServiceForm);
+ document.getElementById("smSaveButton")?.addEventListener("click",saveCmsContent);
+ document.getElementById("smList")?.addEventListener("click",e=>{const item=e.target.closest("[data-service-id]");if(item){const sel=document.getElementById("smExisting");if(sel){sel.value=item.dataset.serviceId;loadServiceIntoForm();}}});
+}
+function renderServiceManager(){
+ if(APP.profile?.role!=="admin"||!APP.data?.categories)return;
+ const cat=document.getElementById("smCategory"),existing=document.getElementById("smExisting"),list=document.getElementById("smList");if(!cat||!existing||!list)return;
+ const currentCat=cat.value,currentId=existing.value;
+ cat.innerHTML=APP.data.categories.map(c=>'<option value="'+escapeAttr(c.id)+'">'+escapeHtml(c.title)+'</option>').join("");
+ if(currentCat&&APP.data.categories.some(c=>c.id===currentCat))cat.value=currentCat;
+ const category=APP.data.categories.find(c=>c.id===cat.value)||APP.data.categories[0];
+ const services=category?.services||[];
+ existing.innerHTML='<option value="">＋ New Service</option>'+services.map(s=>'<option value="'+escapeAttr(s.id)+'">'+escapeHtml(s.name)+'</option>').join("");
+ if(currentId&&services.some(s=>s.id===currentId))existing.value=currentId;
+ list.innerHTML=services.map(s=>'<button type="button" class="service-manager-item" data-service-id="'+escapeAttr(s.id)+'"><span class="service-manager-icon">'+(s.image?'<img src="'+escapeAttr(s.image)+'" alt="">':escapeHtml(s.icon||"🔧"))+'</span><span><strong>'+escapeHtml(s.name)+'</strong><small>'+(s.enabled===false?"Hidden":"Visible")+' · '+escapeHtml(s.id)+'</small></span><i class="bi bi-chevron-right"></i></button>').join("")||'<p class="service-manager-empty">No services in this category.</p>';
+ setText("smCount",services.length+" services");
+}
+function loadServiceIntoForm(){
+ const cat=document.getElementById("smCategory")?.value,id=document.getElementById("smExisting")?.value;
+ const service=(APP.data.categories.find(c=>c.id===cat)?.services||[]).find(s=>s.id===id);
+ if(!service){clearServiceForm(false);return;}
+ document.getElementById("smName").value=service.name||"";
+ document.getElementById("smId").value=service.id||"";
+ document.getElementById("smDescription").value=service.description||"";
+ document.getElementById("smIcon").value=service.icon||"";
+ document.getElementById("smImage").value=service.image||"";
+ document.getElementById("smLink").value=service.officialUrl&&service.officialUrl!=="#" ? service.officialUrl : "";
+ document.getElementById("smBadge").value=service.badge||"";
+ document.getElementById("smTags").value=(service.tags||[]).join(", ");
+ document.getElementById("smEnabled").checked=service.enabled!==false;
+ setText("smMessage","Selected service loaded. Update କିମ୍ବା Delete କରନ୍ତୁ।");
+}
+function clearServiceForm(clearSelect=true){
+ ["smName","smId","smDescription","smIcon","smImage","smLink","smTags"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+ const badge=document.getElementById("smBadge");if(badge)badge.value="";
+ const enabled=document.getElementById("smEnabled");if(enabled)enabled.checked=true;
+ if(clearSelect){const s=document.getElementById("smExisting");if(s)s.value="";}
+ setText("smMessage","");
+}
+function syncServiceJson(){const field=document.getElementById("cmsServicesJson");if(field)field.value=JSON.stringify(APP.data.categories,null,2);}
+function saveServiceToDraft(mode){
+ if(APP.profile?.role!=="admin")return;
+ const category=APP.data.categories.find(c=>c.id===document.getElementById("smCategory").value);
+ const name=document.getElementById("smName").value.trim(),id=(document.getElementById("smId").value.trim()||name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""));
+ if(!category||!name||!id){setText("smMessage","Category, Service Name ଓ Service ID ଦିଅନ୍ତୁ।");return;}
+ const link=document.getElementById("smLink").value.trim();
+ if(link&&!/^https?:\/\//i.test(link)){setText("smMessage","Official Link https:// କିମ୍ବା http:// ରୁ ଆରମ୍ଭ ହେବା ଦରକାର।");return;}
+ const selected=document.getElementById("smExisting").value;
+ const service={id,name,icon:document.getElementById("smIcon").value.trim()||"🔧",description:document.getElementById("smDescription").value.trim(),badge:document.getElementById("smBadge").value,accent:category.accent||"#2563eb",officialUrl:link||"#",image:document.getElementById("smImage").value.trim(),enabled:document.getElementById("smEnabled").checked,whatsappMessage:"Hello Online Solution, I want help with: "+name+".",tags:document.getElementById("smTags").value.split(",").map(x=>x.trim()).filter(Boolean)};
+ if(mode==="add"){if(category.services.some(s=>s.id===id)){setText("smMessage","ଏହି Service ID ପୂର୍ବରୁ ଅଛି। ଅନ୍ୟ ID ଦିଅନ୍ତୁ।");return;}category.services.push(service);}
+ else{const index=category.services.findIndex(s=>s.id===selected);if(index<0){setText("smMessage","ପ୍ରଥମେ Existing Service ବାଛନ୍ତୁ।");return;}category.services[index]=service;}
+ syncServiceJson();renderServiceManager();document.getElementById("smExisting").value=id;loadServiceIntoForm();setText("smMessage","Draft update ହୋଇଛି। Website ରେ live କରିବାକୁ Save Services to Website କ୍ଲିକ୍ କରନ୍ତୁ।");
+}
+function deleteServiceFromDraft(){
+ if(APP.profile?.role!=="admin")return;
+ const category=APP.data.categories.find(c=>c.id===document.getElementById("smCategory").value),id=document.getElementById("smExisting").value;
+ if(!category||!id){setText("smMessage","Delete ପାଇଁ ପ୍ରଥମେ Service ବାଛନ୍ତୁ।");return;}
+ if(!window.confirm("ଏହି Service କୁ Website ରୁ Delete କରିବେ କି?"))return;
+ category.services=category.services.filter(s=>s.id!==id);syncServiceJson();clearServiceForm();renderServiceManager();setText("smMessage","Service draft ରୁ Delete ହୋଇଛି। Live କରିବାକୁ Save Services to Website କ୍ଲିକ୍ କରନ୍ତୁ।");
+}
 
 async function loadCmsContent() {
   try {
@@ -312,7 +375,7 @@ async function saveCmsContent(){
   c.seo={title:cmsVal("cmsSeoTitle"),description:cmsVal("cmsSeoDescription")};
   const {error}=await APP.supabase.from("site_content").upsert({id:"main",config:c,categories:cats,banners,updated_at:new Date().toISOString()},{onConflict:"id"});
   if(error)throw error;
-  APP.data.categories=cats;APP.data.banners=banners;renderApp(APP.data);
+  APP.data.categories=cats;APP.data.banners=banners;renderApp(APP.data);renderServiceManager();
   msg.textContent="Website content Save ହେଲା। Live page refresh କଲେ ନୂଆ content ଦେଖାଯିବ।";
  }catch(e){msg.textContent="Save ହୋଇନାହିଁ: "+e.message;}
 }
