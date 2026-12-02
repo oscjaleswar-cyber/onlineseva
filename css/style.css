@@ -1318,3 +1318,34 @@ a {
 .site-notice a{margin-left:8px;color:#1d4ed8;text-decoration:underline;font-weight:800}
 .service-price{display:inline-flex;align-items:center;margin-top:9px;padding:4px 9px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:800}
 .modal-price{display:inline-flex;padding:5px 11px;border-radius:999px;background:#ecfdf5;color:#047857;font-weight:800}
+
+
+/* Admin dashboard and customer directory */
+.admin-workspace{max-width:1320px;margin:24px auto 0;padding:0 22px}
+.admin-welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 26px;border-radius:18px;background:linear-gradient(120deg,#102a56,#174b83 62%,#087e80);color:#fff;box-shadow:0 12px 30px rgba(15,42,86,.14)}
+.admin-welcome h1{font-size:clamp(23px,3vw,30px);font-weight:800;margin:5px 0}.admin-welcome p{margin:0;color:#dbeafe;font-size:13px}
+.admin-eyebrow{display:block;color:#3b82f6;font-size:10px;font-weight:800;letter-spacing:1.5px;margin-bottom:5px}
+.admin-welcome .admin-eyebrow{color:#bfdbfe}
+.admin-secure{white-space:nowrap;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);padding:8px 12px;border-radius:30px;font-size:10px;font-weight:800;letter-spacing:.8px}
+.admin-tabs{display:flex;gap:8px;padding:8px;margin:14px 0 0;background:#eef3f9;border:1px solid #e0e8f2;border-radius:13px;width:max-content;max-width:100%}
+.admin-tab{display:flex;align-items:center;gap:9px;border:0;border-radius:9px;padding:11px 17px;background:transparent;color:#52647d;font-size:13px;font-weight:800;transition:.2s}
+.admin-tab.active{background:#fff;color:#174b83;box-shadow:0 3px 12px rgba(15,23,42,.09)}
+.admin-panel{margin-top:14px;padding:24px}
+.admin-panel-head{align-items:center}.admin-panel-head h2{font-size:21px;margin:0}
+.customer-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+.customer-stats article{position:relative;overflow:hidden;padding:17px 19px;border:1px solid #e4ebf4;border-radius:14px;background:linear-gradient(145deg,#fff,#f7faff);display:flex;flex-direction:column;gap:6px}
+.customer-stats article span{color:#64748b;font-size:12px;font-weight:700}.customer-stats article strong{color:#102a56;font-size:28px;font-weight:800;line-height:1.1}.customer-stats article>i{position:absolute;right:17px;top:18px;font-size:25px;color:#9bb8dc}
+.customer-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 10px;color:#718096;font-size:12px}
+.customer-search{display:flex;align-items:center;gap:9px;width:min(460px,100%);padding:0 13px;border:1px solid #dbe4ef;border-radius:10px;background:#fbfdff;color:#8090a5}
+.customer-search input{width:100%;border:0;outline:0;padding:11px 0;background:transparent;color:#10233f;font-size:13px}
+.customer-table-wrap{border:1px solid #e7edf5;border-radius:12px;overflow:hidden}
+.customer-table-wrap table{margin:0;min-width:820px}
+.customer-table-wrap thead th{padding:14px 13px;background:#f5f8fc;border-bottom:1px solid #e6edf5;white-space:nowrap}
+.customer-table-wrap tbody td{padding:13px;border-bottom:1px solid #edf1f6;vertical-align:middle}
+.customer-identity{display:flex;align-items:center;gap:10px;min-width:150px;color:#1b2f4c}
+.customer-avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#e5efff;color:#1d4ed8;font-size:13px;font-weight:800}
+.customer-id-chip{display:inline-block;padding:5px 8px;border-radius:7px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700}
+.customer-email,.customer-date{font-size:12px;color:#64748b}.customer-empty{text-align:center!important;padding:28px!important;color:#64748b!important}
+.customer-actions{gap:6px}.customer-actions button{white-space:nowrap}.customer-delete{min-width:34px;padding:7px 9px}
+.status-pill{display:inline-flex;align-items:center;gap:5px}
+@media(max-width:700px){.admin-workspace{padding:0 12px;margin-top:14px}.admin-welcome{padding:19px;align-items:flex-start;flex-direction:column}.admin-tabs{width:100%}.admin-tab{flex:1;justify-content:center;padding:10px 8px;font-size:12px}.admin-panel{margin:12px;padding:16px}.customer-stats{gap:8px}.customer-stats article{padding:12px}.customer-stats article strong{font-size:23px}.customer-stats article>i{right:10px;top:12px;font-size:18px}.customer-tools{align-items:stretch;flex-direction:column}.customer-search{width:100%}}
