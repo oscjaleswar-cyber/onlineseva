@@ -1,4 +1,4 @@
-const APP = { data: null, modal: null, allServices: [], elements: {}, supabase: null, profile: null, user: null };
+const APP = { data: null, modal: null, allServices: [], elements: {}, supabase: null, profile: null, user: null, customers: [] };
 
  document.addEventListener("DOMContentLoaded", async () => {
   APP.elements = {
@@ -46,6 +46,9 @@ function bindAuthForms() {
   document.getElementById("updatePasswordForm")?.addEventListener("submit", updatePassword);
   document.getElementById("logoutButton")?.addEventListener("click", async () => { await APP.supabase?.auth.signOut(); });
   document.getElementById("refreshCustomers")?.addEventListener("click", loadCustomers);
+  document.getElementById("customersTab")?.addEventListener("click",()=>showAdminTab("customers"));
+  document.getElementById("cmsTab")?.addEventListener("click",()=>showAdminTab("cms"));
+  document.getElementById("customerSearch")?.addEventListener("input",e=>renderCustomerRows(e.target.value));
   document.getElementById("cmsSaveButton")?.addEventListener("click", saveCmsContent);
   document.getElementById("cmsReloadButton")?.addEventListener("click", async () => { await loadCmsContent(); renderApp(APP.data); populateCmsForm(); });
   document.getElementById("cmsUploadButton")?.addEventListener("click", uploadCmsAsset);
@@ -135,6 +138,7 @@ function showAuthGate() {
   document.getElementById("portalApp")?.classList.add("d-none");
   document.getElementById("adminPanel")?.classList.add("d-none");
   document.getElementById("contentAdminPanel")?.classList.add("d-none");
+  document.getElementById("adminWorkspace")?.classList.add("d-none");
   showAuthForm("login");
 }
 
@@ -144,6 +148,7 @@ async function enterPortal(user) {
     // Hide privileged panels before checking the new session's database role.
     document.getElementById("adminPanel")?.classList.add("d-none");
     document.getElementById("contentAdminPanel")?.classList.add("d-none");
+    document.getElementById("adminWorkspace")?.classList.add("d-none");
     const { data: profile, error } = await APP.supabase.from("profiles").select("id, full_name, username, contact_email, role, is_active").eq("id", user.id).single();
     if (error) throw error;
     if (!profile.is_active) { await APP.supabase.auth.signOut(); setTimeout(() => showAuthNotice("ଆପଣଙ୍କ Account ବର୍ତ୍ତମାନ Inactive ଅଛି। Admin ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।", "error"), 100); return; }
@@ -154,8 +159,10 @@ async function enterPortal(user) {
     setText("signedInName", profile.username ? `${profile.full_name || "Customer"} (${profile.username})` : (profile.full_name || user.email || "Customer"));
     setText("signedInRole", isAdmin ? "ADMIN" : "CUSTOMER");
     document.getElementById("adminPanel")?.classList.toggle("d-none", !isAdmin);
-    document.getElementById("contentAdminPanel")?.classList.toggle("d-none", !isAdmin);
-    if (isAdmin) await loadCustomers();
+    document.getElementById("contentAdminPanel")?.classList.add("d-none");
+    document.getElementById("adminWorkspace")?.classList.toggle("d-none", !isAdmin);
+    document.getElementById("adminPanel")?.classList.toggle("d-none", !isAdmin);
+    if (isAdmin) { showAdminTab("customers"); await loadCustomers(); }
     if (!APP.data) {
       const response = await fetch("data/services.json", { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -173,14 +180,41 @@ async function enterPortal(user) {
 }
 
 async function loadCustomers() {
-  const body = document.getElementById("customerRows"); const msg = document.getElementById("adminMessage"); if (!body || APP.profile?.role !== "admin") return;
-  body.innerHTML = '<tr><td colspan="4">Loading...</td></tr>'; msg.textContent = "";
-  const { data, error } = await APP.supabase.from("profiles").select("id, full_name, username, contact_email, role, is_active, created_at").order("created_at", { ascending: false });
-  if (error) { body.innerHTML = '<tr><td colspan="4">Customer list ଖୋଲିହେଲା ନାହିଁ। RLS Policy ଯାଞ୍ଚ କରନ୍ତୁ।</td></tr>'; return; }
-  if (!data?.length) { body.innerHTML = '<tr><td colspan="4">କୌଣସି Customer ନାହାନ୍ତି।</td></tr>'; return; }
-  body.innerHTML = data.map(c => `<tr><td>${escapeHtml(c.full_name || "Customer")}${c.role === "admin" ? ' <span class="admin-tag">ADMIN</span>' : ""}</td><td>${escapeHtml(c.username || "")}</td><td><span class="status-pill ${c.is_active ? "active" : "inactive"}">${c.is_active ? "Active" : "Inactive"}</span></td><td>${c.role === "admin" ? "—" : `<div class="customer-actions"><button class="customer-toggle ${c.is_active ? "disable" : "enable"}" data-id="${escapeAttr(c.id)}" data-active="${c.is_active ? "true" : "false"}">${c.is_active ? "Deactivate" : "Activate"}</button><button class="customer-delete" data-id="${escapeAttr(c.id)}" data-name="${escapeAttr(c.full_name || c.username || "Customer")}">Delete</button></div>`}</td></tr>`).join("");
-  body.querySelectorAll(".customer-toggle").forEach(button => button.addEventListener("click", () => updateCustomerStatus(button.dataset.id, button.dataset.active !== "true")));
-  body.querySelectorAll(".customer-delete").forEach(button => button.addEventListener("click", () => deleteCustomer(button.dataset.id, button.dataset.name)));
+  const body=document.getElementById("customerRows"),msg=document.getElementById("adminMessage");
+  if(!body||APP.profile?.role!=="admin")return;
+  body.innerHTML='<tr><td colspan="6" class="customer-empty">Loading customer records…</td></tr>';
+  if(msg)msg.textContent="";
+  const {data,error}=await APP.supabase.from("profiles").select("id,full_name,username,contact_email,role,is_active,created_at").order("created_at",{ascending:false});
+  if(error){body.innerHTML='<tr><td colspan="6" class="customer-empty">Customer list ଖୋଲିହେଲା ନାହିଁ। Admin permission / RLS policy ଯାଞ୍ଚ କରନ୍ତୁ।</td></tr>';return;}
+  APP.customers=(data||[]).filter(c=>c.role!=="admin");
+  const active=APP.customers.filter(c=>c.is_active).length;
+  setText("customerTotal",APP.customers.length);setText("customerActive",active);setText("customerInactive",APP.customers.length-active);
+  renderCustomerRows(document.getElementById("customerSearch")?.value||"");
+}
+function renderCustomerRows(query=""){
+ const body=document.getElementById("customerRows");if(!body||APP.profile?.role!=="admin")return;
+ const q=String(query).trim().toLowerCase();
+ const rows=APP.customers.filter(c=>[c.full_name,c.username,c.contact_email].some(v=>String(v||"").toLowerCase().includes(q)));
+ setText("customerResultCount",`Showing ${rows.length} of ${APP.customers.length} customers`);
+ if(!rows.length){body.innerHTML='<tr><td colspan="6" class="customer-empty">No customer records found.</td></tr>';return;}
+ body.innerHTML=rows.map(c=>{
+  const joined=c.created_at?new Date(c.created_at).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";
+  const name=escapeHtml(c.full_name||"Customer"),username=escapeHtml(c.username||"—"),email=escapeHtml(c.contact_email||"Not provided");
+  return `<tr><td><div class="customer-identity"><span class="customer-avatar">${escapeHtml((c.full_name||c.username||"C").trim().charAt(0).toUpperCase())}</span><strong>${name}</strong></div></td><td><span class="customer-id-chip">${username}</span></td><td><span class="customer-email">${email}</span></td><td><span class="customer-date">${joined}</span></td><td><span class="status-pill ${c.is_active?"active":"inactive"}"><i class="bi ${c.is_active?"bi-check-circle-fill":"bi-pause-circle-fill"}"></i> ${c.is_active?"Active":"Inactive"}</span></td><td><div class="customer-actions"><button class="customer-toggle ${c.is_active?"disable":"enable"}" data-id="${escapeAttr(c.id)}" data-active="${c.is_active?"true":"false"}">${c.is_active?"Deactivate":"Activate"}</button><button class="customer-delete" data-id="${escapeAttr(c.id)}" data-name="${escapeAttr(c.full_name||c.username||"Customer")}" aria-label="Delete customer"><i class="bi bi-trash3"></i></button></div></td></tr>`;
+ }).join("");
+ body.querySelectorAll(".customer-toggle").forEach(b=>b.addEventListener("click",()=>updateCustomerStatus(b.dataset.id,b.dataset.active!=="true")));
+ body.querySelectorAll(".customer-delete").forEach(b=>b.addEventListener("click",()=>deleteCustomer(b.dataset.id,b.dataset.name)));
+}
+function showAdminTab(tab){
+ if(APP.profile?.role!=="admin")return;
+ const customers=tab==="customers";
+ document.getElementById("adminPanel")?.classList.toggle("d-none",!customers);
+ document.getElementById("contentAdminPanel")?.classList.toggle("d-none",customers);
+ document.getElementById("customersTab")?.classList.toggle("active",customers);
+ document.getElementById("cmsTab")?.classList.toggle("active",!customers);
+ document.getElementById("customersTab")?.setAttribute("aria-selected",String(customers));
+ document.getElementById("cmsTab")?.setAttribute("aria-selected",String(!customers));
+ if(!customers)populateCmsForm();
 }
 
 async function updateCustomerStatus(id, is_active) {
