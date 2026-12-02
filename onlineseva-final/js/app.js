@@ -46,6 +46,9 @@ function bindAuthForms() {
   document.getElementById("updatePasswordForm")?.addEventListener("submit", updatePassword);
   document.getElementById("logoutButton")?.addEventListener("click", async () => { await APP.supabase?.auth.signOut(); });
   document.getElementById("refreshCustomers")?.addEventListener("click", loadCustomers);
+  document.getElementById("cmsSaveButton")?.addEventListener("click", saveCmsContent);
+  document.getElementById("cmsReloadButton")?.addEventListener("click", async () => { await loadCmsContent(); renderApp(APP.data); populateCmsForm(); });
+  document.getElementById("cmsUploadButton")?.addEventListener("click", uploadCmsAsset);
 }
 
 function showAuthForm(name) {
@@ -140,10 +143,10 @@ async function enterPortal(user) {
     document.getElementById("authGate")?.classList.add("d-none"); document.getElementById("portalApp")?.classList.remove("d-none");
     setText("signedInName", profile.username ? `${profile.full_name || "Customer"} (${profile.username})` : (profile.full_name || user.email || "Customer")); setText("signedInRole", profile.role === "admin" ? "ADMIN" : "CUSTOMER");
     document.getElementById("adminPanel")?.classList.toggle("d-none", profile.role !== "admin");
-    if (profile.role === "admin") await loadCustomers();
+    if (profile.role === "admin") { await loadCustomers(); document.getElementById("contentAdminPanel")?.classList.remove("d-none"); }
     if (!APP.data) {
       const response = await fetch("data/services.json", { cache: "no-store" }); if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      APP.data = await response.json(); renderApp(APP.data);
+      APP.data = await response.json(); await loadCmsContent(); renderApp(APP.data); populateCmsForm();
     }
   } catch (e) {
     console.error(e); await APP.supabase.auth.signOut(); showAuthNotice("Customer Profile ମିଳିଲା ନାହିଁ। Supabase SQL Setup ସଠିକ୍ କରନ୍ତୁ।", "error");
@@ -180,6 +183,89 @@ async function deleteCustomer(id, customerName) {
   }
   msg.textContent = `Customer "${customerName}" ସଫଳତାର ସହିତ Delete ହୋଇଛନ୍ତି।`;
   await loadCustomers();
+}
+
+
+async function loadCmsContent() {
+  try {
+    const {data,error}=await APP.supabase.from("site_content").select("config,categories,banners").eq("id","main").maybeSingle();
+    if(error) throw error;
+    if(data){
+      const old=APP.data.config, next=data.config||{};
+      APP.data.config={...old,...next,brand:{...old.brand,...(next.brand||{})},contact:{...old.contact,...(next.contact||{})},hero:{...old.hero,...(next.hero||{})},footer:{...old.footer,...(next.footer||{})},about:{...(old.about||{}),...(next.about||{})},founder:{...(old.founder||{}),...(next.founder||{})},seo:{...(old.seo||{}),...(next.seo||{})}};
+      if(Array.isArray(data.categories)&&data.categories.length) APP.data.categories=data.categories;
+      APP.data.banners=Array.isArray(data.banners)?data.banners:[];
+    }
+  }catch(e){console.warn("CMS unavailable; local defaults used.",e.message);APP.data.banners=APP.data.banners||[];}
+}
+function renderAboutContent(c){
+ const a=c.about||{},f=c.founder||{};
+ setText("aboutTitle",a.title||"About Online Solution");
+ setText("aboutDescription",a.description||"Online Solution provides digital service assistance and online application support.");
+ setText("founderName",f.name||"RAJEEB SAHU");setText("founderRole",f.role||"Founder");
+ setText("founderBio",f.bio||"Building Online Solution and learning new digital technologies.");
+ const img=document.getElementById("founderImage");
+ if(img){if(f.image){img.src=f.image;img.classList.remove("d-none");}else img.classList.add("d-none");}
+}
+function renderSiteBanners(banners){
+ const host=document.getElementById("promoBanners");if(!host)return;
+ const now=Date.now();
+ const active=(banners||[]).filter(b=>b&&b.enabled!==false&&(!b.starts_at||new Date(b.starts_at).getTime()<=now)&&(!b.ends_at||new Date(b.ends_at).getTime()>=now));
+ host.innerHTML=active.map(b=>{
+  let out='<article class="cms-promo-banner">';
+  if(b.image_url)out+='<img src="'+escapeAttr(b.image_url)+'" alt="'+escapeAttr(b.title||"Promotion")+'" loading="lazy">';
+  out+='<div class="cms-promo-copy"><h2>'+escapeHtml(b.title||"")+'</h2><p>'+escapeHtml(b.subtitle||"")+'</p>';
+  if(b.link_url)out+='<a href="'+escapeAttr(b.link_url)+'" target="_blank" rel="noopener">View details</a>';
+  return out+'</div></article>';
+ }).join("");
+ host.classList.toggle("d-none",active.length===0);
+}
+function applySeoSettings(seo){
+ if(seo.title)document.title=seo.title;
+ const d=document.querySelector('meta[name="description"]');if(d&&seo.description)d.setAttribute("content",seo.description);
+}
+function populateCmsForm(){
+ if(APP.profile?.role!=="admin"||!APP.data)return;
+ const c=APP.data.config||{},b=c.brand||{},h=c.hero||{},p=c.contact||{},a=c.about||{},f=c.founder||{},s=c.seo||{};
+ const vals={cmsBrandName:b.name,cmsTagline:b.tagline,cmsLogoText:b.logoText,cmsHeroTitle:h.title,cmsHeroSubtitle:h.subtitle,cmsPhone:p.phone,cmsWhatsapp:p.whatsappNumber,cmsEmail:p.email,cmsFooterNote:(c.footer||{}).note,cmsAboutTitle:a.title,cmsAboutText:a.description,cmsFounderName:f.name||"RAJEEB SAHU",cmsFounderRole:f.role||"Founder",cmsFounderBio:f.bio,cmsFounderImage:f.image,cmsSeoTitle:s.title,cmsSeoDescription:s.description};
+ Object.keys(vals).forEach(id=>{const el=document.getElementById(id);if(el)el.value=vals[id]||"";});
+ const sj=document.getElementById("cmsServicesJson"),bj=document.getElementById("cmsBannersJson");
+ if(sj)sj.value=JSON.stringify(APP.data.categories,null,2);if(bj)bj.value=JSON.stringify(APP.data.banners||[],null,2);
+}
+function cmsVal(id){return document.getElementById(id)?.value?.trim()||"";}
+async function saveCmsContent(){
+ if(APP.profile?.role!=="admin")return;
+ const msg=document.getElementById("cmsMessage");
+ try{
+  const cats=JSON.parse(document.getElementById("cmsServicesJson").value),banners=JSON.parse(document.getElementById("cmsBannersJson").value);
+  if(!Array.isArray(cats)||!Array.isArray(banners))throw new Error("Services ଓ Banners JSON ରେ Array ହେବା ଦରକାର।");
+  const c=APP.data.config;
+  c.brand={...c.brand,name:cmsVal("cmsBrandName"),tagline:cmsVal("cmsTagline"),logoText:cmsVal("cmsLogoText")};
+  c.hero={...c.hero,title:cmsVal("cmsHeroTitle"),subtitle:cmsVal("cmsHeroSubtitle")};
+  c.contact={...c.contact,phone:cmsVal("cmsPhone"),whatsappNumber:cmsVal("cmsWhatsapp"),email:cmsVal("cmsEmail")};
+  c.footer={...c.footer,note:cmsVal("cmsFooterNote")};
+  c.about={title:cmsVal("cmsAboutTitle"),description:cmsVal("cmsAboutText")};
+  c.founder={name:cmsVal("cmsFounderName"),role:cmsVal("cmsFounderRole"),bio:cmsVal("cmsFounderBio"),image:cmsVal("cmsFounderImage")};
+  c.seo={title:cmsVal("cmsSeoTitle"),description:cmsVal("cmsSeoDescription")};
+  const {error}=await APP.supabase.from("site_content").upsert({id:"main",config:c,categories:cats,banners,updated_at:new Date().toISOString()},{onConflict:"id"});
+  if(error)throw error;
+  APP.data.categories=cats;APP.data.banners=banners;renderApp(APP.data);
+  msg.textContent="Website content Save ହେଲା। Live page refresh କଲେ ନୂଆ content ଦେଖାଯିବ।";
+ }catch(e){msg.textContent="Save ହୋଇନାହିଁ: "+e.message;}
+}
+async function uploadCmsAsset(){
+ if(APP.profile?.role!=="admin")return;
+ const file=document.getElementById("cmsAssetFile")?.files?.[0],msg=document.getElementById("cmsUploadMessage");
+ if(!file){msg.textContent="ପ୍ରଥମେ image ବାଛନ୍ତୁ।";return;}
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){msg.textContent="PNG, JPG, WEBP କିମ୍ବା GIF image ବାଛନ୍ତୁ।";return;}
+ if(file.size>5242880){msg.textContent="Image 5 MB ଠାରୁ କମ୍ ହେବା ଦରକାର।";return;}
+ const path="uploads/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+ const {error}=await APP.supabase.storage.from("site-assets").upload(path,file,{upsert:true,contentType:file.type});
+ if(error){msg.textContent="Upload failed: "+error.message;return;}
+ const url=APP.supabase.storage.from("site-assets").getPublicUrl(path).data.publicUrl;
+ document.getElementById("cmsUploadedUrl").value=url;
+ if(!document.getElementById("cmsFounderImage").value)document.getElementById("cmsFounderImage").value=url;
+ msg.textContent="Image upload ସଫଳ। URL କୁ ଆବଶ୍ୟକ field ରେ copy କରନ୍ତୁ।";
 }
 
 function initTheme() {
@@ -266,6 +352,9 @@ function renderApp(data) {
   setText("year", new Date().getFullYear());
   renderCategoryNav(categories);
   renderCategories(categories);
+  renderAboutContent(config);
+  renderSiteBanners(data.banners || []);
+  applySeoSettings(config.seo || {});
 }
 
 function renderCategoryNav(categories) {
