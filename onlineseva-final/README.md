@@ -1,18 +1,45 @@
 # ONLINE SOLUTION — Final Netlify Website
 
-## Deploy
-This folder is the Netlify publish directory. No build command is required.
-The root page redirects visitors to the existing /portal website.
+## Correct website entry
+- The root URL redirects to the existing customer/service portal at `/portal`.
+- The existing portal, login, customer management and service catalogue are retained.
+- Do not deploy the repository root or the old project folders. Deploy the contents of this `onlineseva-final` folder.
 
-## Dynamic CMS (one-time setup)
-1. Open Supabase Dashboard → SQL Editor.
-2. Ensure the existing profile/auth setup and username-login migration have been run.
-3. Run cms-setup.sql once.
-4. Confirm your own profile has role admin and is_active = true.
-5. Deploy this folder to Netlify.
+## One-time Supabase setup
+Open Supabase Dashboard → SQL Editor and run these files in this order, if the corresponding setup has not already been completed:
+
+1. `supabase-setup.sql` — profiles, admin role helper and security policies.
+2. `username-login-migration.sql` — username/customer ID login fields.
+3. `customer-delete-function.sql` — secure customer deletion used by the existing Admin Panel.
+4. `cms-setup.sql` — dynamic website content table, access policies and public image storage bucket.
+
+After creating your account through the portal, set your own profile to admin in Supabase SQL Editor. Replace the email with the exact email stored on your profile:
+
+```sql
+update public.profiles
+set role = 'admin', is_active = true
+where email = 'YOUR_ADMIN_EMAIL@example.com';
+```
+
+Never put a Supabase service_role key in browser files. The website uses only the publishable/anon key.
 
 ## Admin CMS
-Log in to the existing portal using your current Admin account. Website Content Manager appears below Customer Management.
-Update brand, hero, contact, footer, About/Founder, SEO fields; upload images; edit services/categories JSON; publish festival and offer banners with start/end dates. Changes are stored in Supabase and appear live without redeploy.
+Log in using your existing Admin account. The Website Content Manager appears below Customer Management. It can update:
 
-Content/data changes do not require redeploy. New features, layout or code changes still require a deploy. Never put a service_role key in browser files.
+- Brand name, tagline, logo text and logo image
+- Hero heading and description
+- Phone, WhatsApp and email
+- Website announcement / notice and optional link
+- Footer note
+- Existing About section and Founder profile (kept inside About)
+- SEO title and meta description
+- Service categories and services, including optional `price` or `priceText`, image, icon, description, links and visibility
+- Festival / offer banners with title, subtitle, image URL, link URL, start/end dates and enabled status
+- Image uploads to the Supabase `site-assets` bucket
+
+Services and banner editors accept JSON arrays. For a service, optional examples are `"price": 100` or `"priceText": "Starting ₹100"`. A banner uses `title`, `subtitle`, `image_url`, `link_url`, `starts_at`, `ends_at` and `enabled`.
+
+## Deployment
+This is a static site. No build command is required; Netlify publish directory is this folder. For manual Direct Deploy, extract the ZIP and drag the `onlineseva-final` folder (or its contents, depending on the Netlify upload prompt) into the deploy area.
+
+After the one-time code deployment and Supabase setup, normal content/data changes are saved to Supabase and do not require another deploy. Changes to code, layout or new features still require a deployment.
