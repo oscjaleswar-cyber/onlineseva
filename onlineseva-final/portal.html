@@ -54,6 +54,24 @@
   <div id="portalApp" class="d-none">
     <div class="customer-session-bar"><span><i class="bi bi-person-circle"></i> <span id="signedInName">Customer</span></span><span id="signedInRole" class="session-role">CUSTOMER</span><button id="logoutButton" type="button"><i class="bi bi-box-arrow-right"></i> Logout</button></div>
     <section id="adminPanel" class="admin-panel d-none"><div class="admin-panel-head"><div><h2><i class="bi bi-people-fill"></i> Customer Management</h2><p>Customer account ଗୁଡ଼ିକୁ Activate / Deactivate କିମ୍ବା ସ୍ଥାୟୀ ଭାବେ Delete କରନ୍ତୁ।</p></div><button id="refreshCustomers" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div><div id="adminMessage" class="admin-message" aria-live="polite"></div><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Customer</th><th>Username</th><th>Status</th><th>Action</th></tr></thead><tbody id="customerRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></section>
+
+<section id="contentAdminPanel" class="admin-panel cms-admin d-none">
+ <div class="admin-panel-head"><div><h2><i class="bi bi-sliders"></i> Website Content Manager</h2><p>Website ର text, offers, banners, services ଓ profile ଏଠାରୁ update କରନ୍ତୁ।</p></div><button id="cmsReloadButton" type="button">Reload</button></div>
+ <div id="cmsMessage" class="admin-message" aria-live="polite"></div>
+ <div class="cms-grid">
+  <label>Brand Name<input id="cmsBrandName" type="text"></label><label>Tagline<input id="cmsTagline" type="text"></label><label>Logo Text<input id="cmsLogoText" type="text"></label>
+  <label>Hero Heading<input id="cmsHeroTitle" type="text"></label><label class="cms-wide">Hero Description<textarea id="cmsHeroSubtitle" rows="2"></textarea></label>
+  <label>Phone<input id="cmsPhone" type="text"></label><label>WhatsApp Number<input id="cmsWhatsapp" type="text"></label><label>Email<input id="cmsEmail" type="email"></label>
+  <label>Footer Note<textarea id="cmsFooterNote" rows="2"></textarea></label>
+  <label>About Heading<input id="cmsAboutTitle" type="text"></label><label class="cms-wide">About Description<textarea id="cmsAboutText" rows="3"></textarea></label>
+  <label>Founder Name<input id="cmsFounderName" type="text"></label><label>Founder Role<input id="cmsFounderRole" type="text"></label><label class="cms-wide">Founder Bio<textarea id="cmsFounderBio" rows="3"></textarea></label><label class="cms-wide">Founder Image URL<input id="cmsFounderImage" type="url"></label>
+  <label>SEO Title<input id="cmsSeoTitle" type="text"></label><label class="cms-wide">SEO Description<textarea id="cmsSeoDescription" rows="2"></textarea></label>
+ </div>
+ <div class="cms-upload"><strong>Image Upload (banner / founder / logo)</strong><input id="cmsAssetFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><button id="cmsUploadButton" type="button">Upload Image</button><input id="cmsUploadedUrl" type="url" placeholder="Uploaded image URL"><div id="cmsUploadMessage" class="admin-message"></div></div>
+ <details class="cms-editor"><summary>Services & Categories Editor (Advanced JSON)</summary><p>Service, category, price, official link, icon ଆଦି ବଦଳାଇବା ପାଇଁ JSON edit କରନ୍ତୁ।</p><textarea id="cmsServicesJson" rows="18" spellcheck="false"></textarea></details>
+ <details class="cms-editor"><summary>Festival / Offer Banners Editor</summary><p>ପ୍ରତ୍ୟେକ banner ପାଇଁ title, subtitle, image_url, link_url, starts_at, ends_at, enabled fields ଥିବା JSON array ଦିଅନ୍ତୁ। Date ISO format ରଖନ୍ତୁ।</p><textarea id="cmsBannersJson" rows="10" spellcheck="false"></textarea></details>
+ <button id="cmsSaveButton" class="cms-save" type="button"><i class="bi bi-cloud-check"></i> Save & Publish Website Changes</button>
+</section>
   <div id="topProgress"></div>
 
   <nav class="navbar navbar-expand-lg sticky-top portal-nav">
@@ -123,6 +141,7 @@
       </div>
     </section>
 
+    <section id="promoBanners" class="cms-promo-wrap d-none" aria-label="Current offers"></section>
     <section class="search-section">
       <div class="container-fluid portal-container">
         <div class="search-box">
@@ -154,23 +173,7 @@
 
     <section id="about" class="info-section">
       <div class="container-fluid portal-container">
-        <div class="info-grid">
-          <div class="info-card">
-            <div class="info-icon"><i class="bi bi-shield-check"></i></div>
-            <h3>Official Portal Links</h3>
-            <p>Each government service can point directly to its official website. Your local service assistance remains separate.</p>
-          </div>
-          <div class="info-card">
-            <div class="info-icon"><i class="bi bi-whatsapp"></i></div>
-            <h3>Easy Assistance</h3>
-            <p>Every card can open a pre-filled WhatsApp message so customers can ask you to complete the service.</p>
-          </div>
-          <div class="info-card">
-            <div class="info-icon"><i class="bi bi-filetype-json"></i></div>
-            <h3>JSON Managed</h3>
-            <p>Services, categories, badges, links and contact details are controlled from one JSON file.</p>
-          </div>
-        </div>
+        <div class="about-founder-grid"><article class="about-copy"><span class="about-kicker">ABOUT US</span><h2 id="aboutTitle">About Online Solution</h2><p id="aboutDescription">Online Solution provides digital service assistance and online application support.</p></article><article class="founder-card"><img id="founderImage" class="founder-photo d-none" alt="Founder portrait"><div><span class="about-kicker">FOUNDER</span><h3 id="founderName">RAJEEB SAHU</h3><p class="founder-role" id="founderRole">Founder</p><p id="founderBio">Building Online Solution and learning new digital technologies.</p></div></article></div>
       </div>
     </section>
   </main>
@@ -197,7 +200,7 @@
       </div>
       <div class="copyright">
         <span>© <span id="year"></span> <span id="copyrightName">Online Solution</span></span>
-        <span>Built by Rakesh </span>
+        <span>ONLINE SOLUTION</span>
       </div>
     </div>
   </footer>
