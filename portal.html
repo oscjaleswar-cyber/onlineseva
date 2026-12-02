@@ -54,7 +54,18 @@
   </section>
   <div id="portalApp" class="d-none">
     <div class="customer-session-bar"><span><i class="bi bi-person-circle"></i> <span id="signedInName">Customer</span></span><span id="signedInRole" class="session-role">CUSTOMER</span><button id="logoutButton" type="button"><i class="bi bi-box-arrow-right"></i> Logout</button></div>
-    <section id="adminPanel" class="admin-panel d-none"><div class="admin-panel-head"><div><h2><i class="bi bi-people-fill"></i> Customer Management</h2><p>Customer account ଗୁଡ଼ିକୁ Activate / Deactivate କିମ୍ବା ସ୍ଥାୟୀ ଭାବେ Delete କରନ୍ତୁ।</p></div><button id="refreshCustomers" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div><div id="adminMessage" class="admin-message" aria-live="polite"></div><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Customer</th><th>Username</th><th>Status</th><th>Action</th></tr></thead><tbody id="customerRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></section>
+    <div id="adminWorkspace" class="admin-workspace d-none">
+ <div class="admin-welcome"><div><span class="admin-eyebrow">ONLINE SOLUTION • ADMIN CONSOLE</span><h1>Admin Dashboard</h1><p>Manage customer accounts and website content from one place.</p></div><span class="admin-secure"><i class="bi bi-shield-lock-fill"></i> ADMIN ONLY</span></div>
+ <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+  <button type="button" class="admin-tab active" id="customersTab" role="tab" aria-selected="true" aria-controls="adminPanel"><i class="bi bi-people-fill"></i> Customer Data</button>
+  <button type="button" class="admin-tab" id="cmsTab" role="tab" aria-selected="false" aria-controls="contentAdminPanel"><i class="bi bi-sliders"></i> Website CMS</button>
+ </div>
+</div>
+<section id="adminPanel" class="admin-panel d-none"><div class="admin-panel-head"><div><span class="admin-eyebrow">CUSTOMER DIRECTORY</span><h2><i class="bi bi-people-fill"></i> Customer Data</h2><p>Customer account details, registration date and account status.</p></div><button id="refreshCustomers" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div>
+ <div class="customer-stats"><article><span>Total Customers</span><strong id="customerTotal">—</strong><i class="bi bi-people"></i></article><article><span>Active Accounts</span><strong id="customerActive">—</strong><i class="bi bi-person-check"></i></article><article><span>Inactive Accounts</span><strong id="customerInactive">—</strong><i class="bi bi-person-x"></i></article></div>
+ <div class="customer-tools"><div class="customer-search"><i class="bi bi-search"></i><input id="customerSearch" type="search" placeholder="Search name, Customer ID or email..." aria-label="Search customers"></div><span id="customerResultCount">Loading customer records…</span></div>
+ <div id="adminMessage" class="admin-message" aria-live="polite"></div><div class="table-responsive customer-table-wrap"><table class="table align-middle"><thead><tr><th>Customer</th><th>Customer ID</th><th>Email / Contact</th><th>Joined</th><th>Status</th><th>Account Action</th></tr></thead><tbody id="customerRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
+</section>
 
 <section id="contentAdminPanel" class="admin-panel cms-admin d-none">
  <div class="admin-panel-head"><div><h2><i class="bi bi-sliders"></i> Website Content Manager</h2><p>Website ର text, offers, banners, services ଓ profile ଏଠାରୁ update କରନ୍ତୁ।</p></div><button id="cmsReloadButton" type="button">Reload</button></div>
