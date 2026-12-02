@@ -1417,3 +1417,40 @@ a {
  #adminPanel .customer-tools{align-items:stretch;flex-direction:column}
  #adminPanel .customer-search{width:100%;max-width:none}
 }
+
+/* Admin service manager */
+.admin-tab-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#315b7e}
+.service-manager{margin:24px 0;padding:22px;border:1px solid #dce8f2;border-radius:16px;background:linear-gradient(145deg,#f8fbff,#fff)}
+.service-manager-heading,.service-preview-head,.service-manager-save{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.service-manager-heading h3{margin:5px 0;color:#163e68;font-size:20px;font-weight:800}
+.service-manager-heading p{margin:0;color:#72859a;font-size:12px;max-width:700px}
+.service-live-pill{white-space:nowrap;padding:8px 11px;border-radius:30px;background:#e5f7f1;color:#16815e;font-size:11px;font-weight:800}
+.service-manager-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:18px;margin-top:18px}
+.service-manager-form,.service-manager-preview{padding:17px;background:#fff;border:1px solid #e5edf4;border-radius:13px}
+.service-form-top,.service-form-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.service-manager label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:800;color:#526b83}
+.service-manager input:not([type=checkbox]),.service-manager textarea,.service-manager select{width:100%;min-width:0;padding:10px 11px;border:1px solid #dce6ef;border-radius:9px;background:#fbfdff;color:#213b55;font-size:12px}
+.service-manager .service-wide{grid-column:1/-1}
+.service-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}
+.service-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.service-form-actions button,.service-manager-save button{border:1px solid #d4e1ec;border-radius:9px;padding:9px 12px;background:#f5f9fc;color:#285779;font-size:11px;font-weight:800}
+.service-form-actions .service-primary,.service-manager-save button{background:#145f99;border-color:#145f99;color:#fff}
+.service-form-actions .service-danger{color:#b42318;background:#fff6f5;border-color:#f2d4d1}
+.service-preview-head{padding-bottom:11px;border-bottom:1px solid #edf2f6;color:#234866;font-size:12px}
+.service-preview-head span{color:#8293a4;font-size:10px}
+.service-manager-list{max-height:370px;overflow:auto;padding-top:7px}
+.service-manager-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 6px;border:0;border-bottom:1px solid #f0f3f7;background:#fff;text-align:left}
+.service-manager-item:hover{background:#f6faff}
+.service-manager-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:#edf5fb;font-size:19px}
+.service-manager-icon img{width:25px;height:25px;object-fit:contain}
+.service-manager-item>span:nth-child(2){display:flex;flex-direction:column;min-width:0;flex:1}
+.service-manager-item strong{font-size:11px;color:#294963}
+.service-manager-item small{font-size:9px;color:#8b9aaa}
+.service-manager-item>i{font-size:11px;color:#9aabba}
+.service-manager-empty{padding:20px;text-align:center;color:#8495a5;font-size:11px}
+.service-manager-save{margin-top:13px;padding-top:14px;border-top:1px solid #e8eef4}
+.service-manager-save span{color:#7b8da0;font-size:10px}
+.service-manager-save button{padding:11px 16px}
+@media(max-width:800px){.service-manager-grid{grid-template-columns:1fr}.service-manager-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.service-form-top,.service-form-fields{grid-template-columns:1fr}.service-manager .service-wide{grid-column:auto}.service-manager-save{align-items:flex-start;flex-direction:column}}
+.service-category-create{display:flex;gap:8px;margin:12px 0}.service-category-create input{flex:1}.service-category-create button{white-space:nowrap;border:1px solid #cfe0ee;border-radius:9px;padding:9px 12px;background:#eef6fc;color:#155e91;font-size:11px;font-weight:800}
