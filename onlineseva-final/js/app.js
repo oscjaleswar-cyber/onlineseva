@@ -343,7 +343,8 @@ function renderApp(data) {
   setText("brandTagline", config.brand.tagline);
   const brandMark=document.getElementById("brandMark");
   if(brandMark){brandMark.innerHTML=config.brand.logoUrl?`<img src="${escapeAttr(config.brand.logoUrl)}" alt="">`:escapeHtml(config.brand.logoText||"OSD");}
-  setText("footerMark", config.brand.logoText);
+  const footerMark=document.getElementById("footerMark");
+  if(footerMark){footerMark.innerHTML=config.brand.logoUrl?`<img src="${escapeAttr(config.brand.logoUrl)}" alt="">`:escapeHtml(config.brand.logoText||"OSD");}
   setText("footerName", config.brand.name);
   setText("copyrightName", config.brand.name);
   setText("footerPhone", config.contact.phone);
