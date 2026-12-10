@@ -36,16 +36,22 @@ async function makeJpeg(image,width,height,limitKB,keepRatio){
 }
 let photo=null,sign=null;
 function refresh(){ $("jobPrepare").disabled=!(photo&&sign); }
-$("jobPhotoFile").addEventListener("change",()=>load($("jobPhotoFile").files[0],(err,data)=>{
- if(err){set("jobPhotoInfo",err.message);photo=null;refresh();return}
- if(photo?.url)URL.revokeObjectURL(photo.url);photo=data;
- set("jobPhotoInfo",data.img.naturalWidth+" × "+data.img.naturalHeight+" px • "+(data.file.size/1024).toFixed(1)+" KB");refresh();
-}));
-$("jobSignFile").addEventListener("change",()=>load($("jobSignFile").files[0],(err,data)=>{
- if(err){set("jobSignInfo",err.message);sign=null;refresh();return}
- if(sign?.url)URL.revokeObjectURL(sign.url);sign=data;
- set("jobSignInfo",data.img.naturalWidth+" × "+data.img.naturalHeight+" px • "+(data.file.size/1024).toFixed(1)+" KB");refresh();
-}));
+$("jobPhotoFile").addEventListener("change",()=>{
+ if(photo?.url)URL.revokeObjectURL(photo.url);photo=null;refresh();
+ const file=$("jobPhotoFile").files[0];if(!file){set("jobPhotoInfo","No photo selected.");return;}
+ load(file,(err,data)=>{
+  if(err){set("jobPhotoInfo",err.message);return;}photo=data;
+  set("jobPhotoInfo",data.img.naturalWidth+" × "+data.img.naturalHeight+" px • "+(data.file.size/1024).toFixed(1)+" KB");refresh();
+ });
+});
+$("jobSignFile").addEventListener("change",()=>{
+ if(sign?.url)URL.revokeObjectURL(sign.url);sign=null;refresh();
+ const file=$("jobSignFile").files[0];if(!file){set("jobSignInfo","No signature selected.");return;}
+ load(file,(err,data)=>{
+  if(err){set("jobSignInfo",err.message);return;}sign=data;
+  set("jobSignInfo",data.img.naturalWidth+" × "+data.img.naturalHeight+" px • "+(data.file.size/1024).toFixed(1)+" KB");refresh();
+ });
+});
 $("jobPrepare").addEventListener("click",async()=>{
  if(!photo||!sign)return;
  const button=$("jobPrepare");button.disabled=true;set("jobStatus","Preparing both files locally…");
