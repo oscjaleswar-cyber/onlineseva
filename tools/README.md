@@ -17,6 +17,9 @@ Only Photo Resizer is currently implemented. The other 23 tools are marked plann
 - DPI-based physical-unit conversion.
 - JPG, PNG and WEBP export.
 - Browser-side processing; no upload endpoint is used.
+- Photo Compressor: target-size JPG/WEBP compression with repeated quality and dimension adjustment; target size is best-effort, not guaranteed.
+- Signature Resizer: fit an image into chosen dimensions with a white background and file-size target.
+- Passport Photo Maker: center-crop common sizes and create a 300-DPI A4 print sheet; no AI background removal.
 
 ## Safety and correctness notes
 - No paid API or external processing API is used by the current Photo Resizer.
