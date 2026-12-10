@@ -10,6 +10,7 @@ $("imageConvertGo").addEventListener("click",()=>{
  const img=new Image();
  img.onload=()=>{
   try{
+   if(img.naturalWidth*img.naturalHeight>50000000)throw new Error("Image dimensions are too large (maximum 50 megapixels).");
    const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
    const ctx=c.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable in this browser.");
    if(mime==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height)}
