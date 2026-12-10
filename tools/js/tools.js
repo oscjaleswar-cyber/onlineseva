@@ -9,7 +9,7 @@ const tools=[
 ["passport-photo","Pro Passport Photo Maker","photo","bi-person-square","Prepare passport photos and print sheets."],
 ["photo-resizer","Photo Resizer","photo","bi-arrows-angle-expand","Resize photos in pixels, millimetres, centimetres, inches or percentage."],
 ["photo-compressor","Photo Compressor","photo","bi-file-zip","Compress images to a target file size."],
-["signature-resizer","Signature Resizer","photo","bi-pen","Crop and prepare signature images for online forms."],
+["signature-resizer","Signature Resizer","photo","bi-pen","Fit a signature image to custom dimensions on white background."],
 ["job-photo-sign","Job Application Photo & Sign","photo","bi-person-vcard","Prepare photo and signature files for application forms."],
 ["pdf-compressor","PDF Compressor","pdf","bi-file-earmark-zip","Reduce PDF file size while preserving readability where possible."],
 ["pdf-editor","PDF Editor","pdf","bi-file-earmark-pdf","Annotate, highlight, draw and arrange PDF pages."],
