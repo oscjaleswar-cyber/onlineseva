@@ -25,19 +25,22 @@ input.addEventListener("change",async()=>{
  sourceFile=input.files&&input.files[0]||null;go.disabled=true;pdfText="";
  $("agriCardInfo").textContent=sourceFile?sourceFile.name+" • "+(sourceFile.size/1048576).toFixed(2)+" MB":"No PDF selected.";
  if(!sourceFile){setStatus("Upload a Farmer PDF to begin.");return;}
- if(sourceFile.type!=="application/pdf"&&!/\.pdf$/i.test(sourceFile.name)){sourceFile=null;setStatus("Please choose a valid PDF file.");return;}
+ if(sourceFile.size>50*1024*1024){sourceFile=null;input.value="";$("agriCardInfo").textContent="No PDF selected.";setStatus("Choose a PDF smaller than 50 MB.");return;}if(sourceFile.type!=="application/pdf"&&!/\.pdf$/i.test(sourceFile.name)){sourceFile=null;input.value="";setStatus("Please choose a valid PDF file.");return;}
  if(!window.pdfjsLib){setStatus("PDF reader did not load. Check your internet connection and refresh.");return;}
+ input.disabled=true;
  try{
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  const pdf=await pdfjsLib.getDocument({data:await sourceFile.arrayBuffer()}).promise,parts=[];
+  const selectedPdf=sourceFile,pdf=await pdfjsLib.getDocument({data:await selectedPdf.arrayBuffer()}).promise,parts=[];
+  if(pdf.numPages>200)throw new Error("Maximum 200 pages supported.");
   for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();parts.push(content.items.map(x=>x.str||"").join(" "));}
   pdfText=parts.join("\n");autoFill(pdfText);
   $("agriCardInfo").textContent=sourceFile.name+" • "+pdf.numPages+" page(s) • text read locally";
   setStatus(pdfText.trim()?"Available text was scanned. Please verify and complete every field. Photo extraction varies by PDF; upload the photo separately if needed.":"No selectable text found. This may be a scanned PDF; fill the fields manually and add the photo separately.");
   go.disabled=false;
- }catch(e){sourceFile=null;setStatus(e&&e.name==="PasswordException"?"This PDF is password-protected. Unlock it locally, then select it again.":"Could not read this PDF. Please try another valid PDF.");}
+ }catch(e){sourceFile=null;go.disabled=true;setStatus(e&&e.name==="PasswordException"?"This PDF is password-protected. Unlock it locally, then select it again.":"Could not read this PDF. Please try another valid PDF.");}
+ finally{input.disabled=false;}
 });
-$("agriPhoto").addEventListener("change",()=>{photoFile=$("agriPhoto").files&&$("agriPhoto").files[0]||null;$("agriPhotoInfo").textContent=photoFile?photoFile.name+" • "+(photoFile.size/1048576).toFixed(2)+" MB":"No photo selected.";});
+$("agriPhoto").addEventListener("change",()=>{photoFile=$("agriPhoto").files&&$("agriPhoto").files[0]||null;if(photoFile&&(!/^image\/(jpeg|png|webp)$/.test(photoFile.type)||photoFile.size>20*1024*1024)){photoFile=null;$("agriPhoto").value="";$("agriPhotoInfo").textContent="No valid photo selected. Use JPG, PNG or WEBP under 20 MB.";return}$("agriPhotoInfo").textContent=photoFile?photoFile.name+" • "+(photoFile.size/1048576).toFixed(2)+" MB":"No photo selected.";});
 function safeText(v,max=70){return clean(v).slice(0,max);}
 function drawFit(page,text,x,y,maxW,size,font,color,limit=70){let s=safeText(text,limit);while(s.length>3&&font.widthOfTextAtSize(s,size)>maxW)s=s.slice(0,-2)+"…";if(s)page.drawText(s,{x,y,size,font,color});}
 async function embedPhoto(doc,file){const bytes=await file.arrayBuffer();if(file.type==="image/png")return doc.embedPng(bytes);if(file.type==="image/jpeg")return doc.embedJpg(bytes);const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);const b=await new Promise(r=>c.toBlob(r,"image/png"));return doc.embedPng(await b.arrayBuffer());}finally{URL.revokeObjectURL(url);}}
