@@ -34,7 +34,27 @@ function fromPx(v,u,dpi,dimension){if(u==="px")return v;if(u==="mm")return v*25.
 let shownUnit=unit.value,shownDpi=+el("dpi").value;
 function showSize(){if(!sourceImage)return;const u=unit.value,d=+el("dpi").value;w.value=Math.max(1,Math.round(fromPx(sourceImage.naturalWidth,u,d,"width")*100)/100);h.value=Math.max(1,Math.round(fromPx(sourceImage.naturalHeight,u,d,"height")*100)/100);shownUnit=u;shownDpi=d}
 function preserveDimensionsOnSettingChange(){if(!sourceImage){shownUnit=unit.value;shownDpi=+el("dpi").value;return}const pxW=toPx(+w.value,shownUnit,shownDpi,"width"),pxH=toPx(+h.value,shownUnit,shownDpi,"height"),nextUnit=unit.value,nextDpi=+el("dpi").value;w.value=Math.max(1,Math.round(fromPx(pxW,nextUnit,nextDpi,"width")*100)/100);h.value=Math.max(1,Math.round(fromPx(pxH,nextUnit,nextDpi,"height")*100)/100);shownUnit=nextUnit;shownDpi=nextDpi}
-file.addEventListener("change",()=>{const f=file.files&&file.files[0];if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;sourceImage=null;el("downloadPhoto").disabled=true;el("preview").hidden=true;el("preview").removeAttribute("src");el("emptyPreview").hidden=false;if(!f){el("photoInfo").textContent="No photo selected";status.textContent="Choose a photo to begin.";return}if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>25*1024*1024){el("photoInfo").textContent="No valid photo selected";status.textContent="Choose a JPG, PNG or WEBP image smaller than 25 MB.";return}sourceURL=URL.createObjectURL(f);const img=new Image();img.onload=()=>{sourceImage=img;ratio=img.naturalWidth/img.naturalHeight;el("preview").src=sourceURL;el("preview").hidden=false;el("emptyPreview").hidden=true;el("photoInfo").textContent=img.naturalWidth+" × "+img.naturalHeight+" px • "+(f.size/1024).toFixed(1)+" KB";showSize();el("downloadPhoto").disabled=false;status.textContent="Photo ready. Set your required dimensions."};img.onerror=()=>{sourceImage=null;el("downloadPhoto").disabled=true;status.textContent="Could not read this image.";if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null};img.src=sourceURL});
+let photoLoadId=0;
+file.addEventListener("change",()=>{
+ const request=++photoLoadId,f=file.files&&file.files[0];
+ if(sourceURL)URL.revokeObjectURL(sourceURL);
+ sourceURL=null;sourceImage=null;el("downloadPhoto").disabled=true;
+ el("preview").hidden=true;el("preview").removeAttribute("src");el("emptyPreview").hidden=false;
+ if(!f){el("photoInfo").textContent="No photo selected";status.textContent="Choose a photo to begin.";return}
+ if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>25*1024*1024){el("photoInfo").textContent="No valid photo selected";status.textContent="Choose a JPG, PNG or WEBP image smaller than 25 MB.";return}
+ const url=URL.createObjectURL(f);sourceURL=url;const img=new Image();
+ img.onload=()=>{
+  if(request!==photoLoadId){URL.revokeObjectURL(url);return}
+  sourceImage=img;ratio=img.naturalWidth/img.naturalHeight;el("preview").src=url;el("preview").hidden=false;el("emptyPreview").hidden=true;
+  el("photoInfo").textContent=img.naturalWidth+" × "+img.naturalHeight+" px • "+(f.size/1024).toFixed(1)+" KB";showSize();el("downloadPhoto").disabled=false;status.textContent="Photo ready. Set your required dimensions."
+ };
+ img.onerror=()=>{
+  URL.revokeObjectURL(url);if(request!==photoLoadId)return;
+  sourceImage=null;sourceURL=null;el("downloadPhoto").disabled=true;el("photoInfo").textContent="Could not read this image.";status.textContent="Could not read this image."
+ };
+ img.src=url;
+});
+window.addEventListener("pagehide",()=>{if(sourceURL)URL.revokeObjectURL(sourceURL)});
 w.addEventListener("input",()=>{lastChanged="width";if(sourceImage&&lock.checked)h.value=Math.max(1,Math.round(+w.value/ratio*100)/100)});
 h.addEventListener("input",()=>{lastChanged="height";if(sourceImage&&lock.checked)w.value=Math.max(1,Math.round(+h.value*ratio*100)/100)});
 unit.addEventListener("change",preserveDimensionsOnSettingChange);el("dpi").addEventListener("change",preserveDimensionsOnSettingChange);el("quality").addEventListener("input",()=>el("qualityValue").textContent=el("quality").value+"%");el("format").addEventListener("change",()=>el("qualityRow").hidden=el("format").value==="image/png");el("closeResizer").addEventListener("click",()=>el("resizer").hidden=true);
