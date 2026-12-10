@@ -6,7 +6,7 @@ const input=$("agriCardFile"),go=$("agriCardGo");
 const setStatus=s=>{$("agriCardStatus").textContent=s;$("agriCardStatus2").textContent=s;};
 const clean=s=>(s||"").replace(/\\s+/g," ").trim();
 function fill(id,value){if(value&&!$(id).value)$(id).value=value;}
-function findValue(text,patterns){for(const re of patterns){const m=text.match(re);if(m&&m[1])return clean(m[1]);}return "";}
+function findValue(text,patterns){for(const re of patterns){const m=text.match(re);if(m){const v=m.slice(1).reverse().find(x=>x);if(v)return clean(v);}}return "";}
 function autoFill(text){
  const mobile=findValue(text,[/(?:mobile| मोबाईल|phone|contact)\\D{0,24}(\\+?91[ -]?)?([6-9]\\d{9})/i,/(?:^|\\D)([6-9]\\d{9})(?:\\D|$)/]);
  const aadhaar=findValue(text,[/(?:aadhaar|आधार)\\D{0,20}(\\d{4}[ -]?\\d{4}[ -]?\\d{4})/i,/(?:^|\\D)(\\d{4}[ -]?\\d{4}[ -]?\\d{4})(?:\\D|$)/]);
