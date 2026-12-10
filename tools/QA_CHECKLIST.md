@@ -54,7 +54,7 @@ This checklist separates source-code checks from real browser acceptance. A Java
 - [x] Fixed Signature Resizer so its aspect-ratio checkbox controls whether the image is fitted proportionally or stretched to exact dimensions.
 - [x] Fixed stale/invalid file selections in Photo Resizer, Photo Compressor, Signature Resizer, Passport Photo Maker and Image Format Converter so an earlier file cannot be processed accidentally after a failed selection.
 - [x] Fixed over-escaped regular expressions in AgriStack PDF text extraction and field validation; the extraction patterns now use digit, whitespace and non-digit classes as intended.
-- [ ] Run real browser processing tests with synthetic/redacted samples; source checks do not prove that CDN libraries, previews, downloads or PDF output work in a browser.
+- [x] Exercised the corrected AgriStack extraction patterns against synthetic mobile, Aadhaar, Farmer ID, name and land-area strings (5/5 pattern checks passed).\n- [ ] Run real browser processing tests with synthetic/redacted samples; source checks do not prove that CDN libraries, previews, downloads or PDF output work in a browser.
 
 ## Safety and privacy checks
 
