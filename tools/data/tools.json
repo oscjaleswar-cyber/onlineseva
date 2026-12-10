@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Tools Studio catalogue. Nine tools have client-side implementations; browser acceptance testing remains required.",
+  "description": "Tools Studio catalogue. Eleven tools have client-side implementations; browser acceptance testing remains required.",
   "tools": [
     {
       "id": "photo-resizer",
@@ -83,15 +83,15 @@
       "id": "pdf-compressor",
       "name": "PDF Compressor",
       "category": "pdf",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "pdf-editor",
       "name": "PDF Editor",
       "category": "pdf",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "merge-pdf",
