@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Tools Studio catalogue. Eleven tools have client-side implementations; browser acceptance testing remains required.",
+  "description": "Tools Studio catalogue. Thirteen tools have client-side implementations; browser acceptance testing remains required.",
   "tools": [
     {
       "id": "photo-resizer",
@@ -125,15 +125,15 @@
       "id": "pic-to-pdf",
       "name": "Pic to PDF Converter",
       "category": "pdf",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "pdf-to-pic",
       "name": "PDF to Pic Converter",
       "category": "pdf",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "image-converter",
