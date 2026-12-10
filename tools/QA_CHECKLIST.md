@@ -1,0 +1,57 @@
+# Tools Studio — browser acceptance checklist
+
+Target branch: `feature/tools-center-photo-resizer`
+
+This checklist separates source-code checks from real browser acceptance. A JavaScript syntax pass does not prove that file parsing, preview, export, printing, or mobile interaction works.
+
+## Global checks
+
+- [x] 24 catalogue entries are present.
+- [x] 24 launch targets are present in the page.
+- [x] The 16 JavaScript files currently in `tools/js` parse without syntax errors.
+- [x] Static `$("<id>")` references found in those scripts resolve to IDs in `index.html`.
+- [ ] Open every tool in a real browser and verify its controls.
+- [ ] Test each output with a harmless sample file and reopen the downloaded result.
+- [ ] Test narrow/mobile layout and keyboard navigation.
+- [ ] Test CDN-unavailable and invalid-file error messages.
+- [ ] Confirm browser console has no uncaught errors.
+
+## Per-tool acceptance
+
+| # | Tool | Browser test to perform | Current known limit | Status |
+|---:|---|---|---|---|
+| 1 | Easy Card By EzySeva | Front-only and front+back image; verify A4 pages and duplex alignment | Uses user-provided artwork; no card-data extraction | Pending |
+| 2 | AgriStack Farmer ID Card | Redacted sample PDF, manual field correction, photo, front/back PDF and QR | Best-effort text extraction; photo supplied separately; unofficial print layout only | Pending |
+| 3 | Corp Tools Pro | Crop coordinates, 1–12 copies, A4 output boundaries | Basic crop sheet; not an identity verification service | Pending |
+| 4 | Aadhaar Tricolour Smart Card | Redacted sample e-Aadhaar PDF, page selection, CR80 output dimensions | Current version fits a rendered PDF page into CR80; not official PVC issuance or verification | Pending |
+| 5 | Digital Signature & Green Tick | PDF with and without signature form fields | Detects fields only; no cryptographic verification or authenticity verdict | Pending |
+| 6 | PDF Text Editor Pro | Add text to first/last page, colour, alignment, invalid page number | Adds overlay text; cannot replace existing embedded text; built-in font may not support Odia | Pending |
+| 7 | Pro Passport Photo Maker | Each preset, photo count, A4 sheet dimensions | Center crop only; no AI background removal or official-compliance guarantee | Pending |
+| 8 | Photo Resizer | px/mm/cm/in/%; ratio lock; JPG/PNG/WEBP export | Browser canvas size limits apply | Pending |
+| 9 | Photo Compressor | Preset/custom KB; verify resulting file size and clarity | Target size is best-effort; exact target is not guaranteed | Pending |
+| 10 | Signature Resizer | Dimensions, white background, size limit | Target size may be unreachable at chosen dimensions | Pending |
+| 11 | Job Application Photo & Sign | Separate photo/sign inputs, dimensions, KB limits, both downloads | JPEG output; user must confirm application-specific requirements | Pending |
+| 12 | PDF Compressor | Compare original/output size and reopen output | Structural re-save only; already-compressed PDFs may not shrink | Pending |
+| 13 | PDF Editor | Add text/line/highlight and export | Annotation overlay only; no secure redaction or editing existing text | Pending |
+| 14 | Merge PDF | Merge 2+ PDFs and verify page order | Password-protected or damaged PDFs may fail | Pending |
+| 15 | Split PDF | Extract a single page and a page range | Check range validation and resulting page order | Pending |
+| 16 | Delete PDF Pages | Delete one and multiple pages; verify remaining pages | Check invalid/empty selection handling | Pending |
+| 17 | Rotate PDF | Rotate one page and all pages; verify orientation | Confirm rotation values persist after reopening | Pending |
+| 18 | Pic to PDF Converter | JPG/PNG inputs, multiple images, page order | Large images may use substantial browser memory | Pending |
+| 19 | PDF to Pic Converter | Multi-page PDF, PNG/JPG, ZIP download | Scanned pages are rendered; resolution depends on chosen setting | Pending |
+| 20 | Image Format Converter | JPG/PNG/WEBP conversions and transparent PNG handling | JPG output uses a white background | Pending |
+| 21 | Words to PDF | Multi-page text, long lines, blank lines, page breaks | Built-in font may not support Odia/non-Latin scripts | Pending |
+| 22 | PDF to Words / Text Extractor | Selectable-text PDF and scanned PDF | Text extraction only; no OCR | Pending |
+| 23 | QR Code Generator | Text, URL, phone and UPI payloads; PNG download | QR encodes supplied text; it does not validate payment or ownership | Pending |
+| 24 | Text Case Converter | Upper/lower/title/sentence and copy actions | Case conversion may vary for language-specific casing | Pending |
+
+## Safety and privacy checks
+
+- Use synthetic or fully redacted sample files during QA; do not place real Aadhaar, Farmer ID, phone, or other personal details in screenshots or test reports.
+- Keep identity-document processing local in the browser. Do not add external identity lookup or verification APIs.
+- Never describe a generated print layout as an official government-issued or verified identity card.
+- Keep admin pricing/enable-disable controls out of scope until database-backed authorization and server-side enforcement are implemented.
+
+## Release gate
+
+Do not deploy or merge to the default branch until all browser acceptance items are checked, critical issues are fixed, and the owner explicitly approves release.
