@@ -4,20 +4,20 @@ const $=id=>document.getElementById(id),mm=v=>v*72/25.4;
 let sourceFile=null,photoFile=null,pdfText="";
 const input=$("agriCardFile"),go=$("agriCardGo");
 const setStatus=s=>{$("agriCardStatus").textContent=s;$("agriCardStatus2").textContent=s;};
-const clean=s=>(s||"").replace(/\\s+/g," ").trim();
+const clean=s=>(s||"").replace(/\s+/g," ").trim();
 function fill(id,value){if(value&&!$(id).value)$(id).value=value;}
 function findValue(text,patterns){for(const re of patterns){const m=text.match(re);if(m){const v=m.slice(1).reverse().find(x=>x);if(v)return clean(v);}}return "";}
 function autoFill(text){
- const mobile=findValue(text,[/(?:mobile| मोबाईल|phone|contact)\\D{0,24}(\\+?91[ -]?)?([6-9]\\d{9})/i,/(?:^|\\D)([6-9]\\d{9})(?:\\D|$)/]);
- const aadhaar=findValue(text,[/(?:aadhaar|आधार)\\D{0,20}(\\d{4}[ -]?\\d{4}[ -]?\\d{4})/i,/(?:^|\\D)(\\d{4}[ -]?\\d{4}[ -]?\\d{4})(?:\\D|$)/]);
- const farmer=findValue(text,[/(?:farmer\\s*id|farmer\\s*registration\\s*(?:no|number)?|कृषक\\s*आईडी)\\s*[:#-]?\\s*([A-Z0-9/-]{5,40})/i]);
- const name=findValue(text,[/(?:farmer\\s*name|name of farmer|कृषक का नाम|नाम)\\s*[:：-]\\s*([A-Z][A-Z .'-]{2,60})/i]);
- const address=findValue(text,[/(?:address|पता)\\s*[:：-]\\s*([\\s\\S]{5,220}?)(?=\\b(?:mobile|phone|aadhaar|farmer\\s*id|district|block|village|land)\\b|$)/i]);
- const land=findValue(text,[/(?:land\\s*(?:area|holding|measurement)|total\\s*land|ଜମି\\s*ପରିମାଣ)\\s*[:：-]?\\s*([\\d.]+\\s*(?:acre|hectare|ha|decimals?|ଗୁଣ୍ଠା|ଏକର)?)/i]);
- const district=findValue(text,[/(?:district|ଜିଲ୍ଲା)\\s*[:：-]\\s*([A-Z][A-Z .'-]{1,50})/i]);
- const block=findValue(text,[/(?:block|ବ୍ଲକ)\\s*[:：-]\\s*([A-Z][A-Z .'-]{1,50})/i]);
- const village=findValue(text,[/(?:village|ଗ୍ରାମ)\\s*[:：-]\\s*([A-Z][A-Z .'-]{1,50})/i]);
- fill("agriMobile",mobile.replace(/^(?:\\+?91[ -]?)/,""));fill("agriAadhaar",aadhaar.replace(/\\D/g,""));
+ const mobile=findValue(text,[/(?:mobile| मोबाईल|phone|contact)\D{0,24}(\+?91[ -]?)?([6-9]\d{9})/i,/(?:^|\D)([6-9]\d{9})(?:\D|$)/]);
+ const aadhaar=findValue(text,[/(?:aadhaar|आधार)\D{0,20}(\d{4}[ -]?\d{4}[ -]?\d{4})/i,/(?:^|\D)(\d{4}[ -]?\d{4}[ -]?\d{4})(?:\D|$)/]);
+ const farmer=findValue(text,[/(?:farmer\s*id|farmer\s*registration\s*(?:no|number)?|कृषक\s*आईडी)\s*[:#-]?\s*([A-Z0-9/-]{5,40})/i]);
+ const name=findValue(text,[/(?:farmer\s*name|name of farmer|कृषक का नाम|नाम)\s*[:：-]\s*([A-Z][A-Z .'-]{2,60})/i]);
+ const address=findValue(text,[/(?:address|पता)\s*[:：-]\s*([\s\S]{5,220}?)(?=\b(?:mobile|phone|aadhaar|farmer\s*id|district|block|village|land)\b|$)/i]);
+ const land=findValue(text,[/(?:land\s*(?:area|holding|measurement)|total\s*land|ଜମି\s*ପରିମାଣ)\s*[:：-]?\s*([\d.]+\s*(?:acre|hectare|ha|decimals?|ଗୁଣ୍ଠା|ଏକର)?)/i]);
+ const district=findValue(text,[/(?:district|ଜିଲ୍ଲା)\s*[:：-]\s*([A-Z][A-Z .'-]{1,50})/i]);
+ const block=findValue(text,[/(?:block|ବ୍ଲକ)\s*[:：-]\s*([A-Z][A-Z .'-]{1,50})/i]);
+ const village=findValue(text,[/(?:village|ଗ୍ରାମ)\s*[:：-]\s*([A-Z][A-Z .'-]{1,50})/i]);
+ fill("agriMobile",mobile.replace(/^(?:\+?91[ -]?)/,""));fill("agriAadhaar",aadhaar.replace(/\D/g,""));
  fill("agriFarmerId",farmer);fill("agriName",name);fill("agriAddress",address);
  fill("agriLand",land);fill("agriDistrict",district);fill("agriBlock",block);fill("agriVillage",village);
 }
@@ -25,7 +25,7 @@ input.addEventListener("change",async()=>{
  sourceFile=input.files&&input.files[0]||null;go.disabled=true;pdfText="";
  $("agriCardInfo").textContent=sourceFile?sourceFile.name+" • "+(sourceFile.size/1048576).toFixed(2)+" MB":"No PDF selected.";
  if(!sourceFile){setStatus("Upload a Farmer PDF to begin.");return;}
- if(sourceFile.type!=="application/pdf"&&!/\\.pdf$/i.test(sourceFile.name)){sourceFile=null;setStatus("Please choose a valid PDF file.");return;}
+ if(sourceFile.type!=="application/pdf"&&!/\.pdf$/i.test(sourceFile.name)){sourceFile=null;setStatus("Please choose a valid PDF file.");return;}
  if(!window.pdfjsLib){setStatus("PDF reader did not load. Check your internet connection and refresh.");return;}
  try{
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -45,8 +45,8 @@ go.addEventListener("click",async()=>{
  if(!sourceFile)return;
  const v=id=>safeText($(id).value,300),farmerId=v("agriFarmerId"),aadhaar=v("agriAadhaar"),mobile=v("agriMobile");
  if(!v("agriName")||!farmerId){setStatus("Please enter at least Farmer name and Farmer ID.");return;}
- if(aadhaar&&!/^\\d{12}$/.test(aadhaar)){setStatus("Aadhaar number must contain 12 digits, or leave it blank.");return;}
- if(mobile&&!/^\\d{10}$/.test(mobile)){setStatus("Mobile number must contain 10 digits, or leave it blank.");return;}
+ if(aadhaar&&!/^\d{12}$/.test(aadhaar)){setStatus("Aadhaar number must contain 12 digits, or leave it blank.");return;}
+ if(mobile&&!/^\d{10}$/.test(mobile)){setStatus("Mobile number must contain 10 digits, or leave it blank.");return;}
  go.disabled=true;setStatus("Creating professional front and back card…");
  try{
   const {PDFDocument,StandardFonts,rgb}=PDFLib,doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold),w=mm(85.6),h=mm(54),navy=rgb(.055,.16,.31),blue=rgb(.08,.31,.57),pale=rgb(.94,.97,.99),ink=rgb(.12,.17,.23),muted=rgb(.35,.42,.5),white=rgb(1,1,1);
