@@ -55,22 +55,22 @@
       "id": "passport-photo",
       "name": "Pro Passport Photo Maker",
       "category": "photo",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "photo-compressor",
       "name": "Photo Compressor",
       "category": "photo",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "signature-resizer",
       "name": "Signature Resizer",
       "category": "photo",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "job-photo-sign",
