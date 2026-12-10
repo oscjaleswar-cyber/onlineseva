@@ -52,7 +52,7 @@ This checklist separates source-code checks from real browser acceptance. A Java
 - [x] Rechecked HTML IDs: no duplicates.
 - [x] Rechecked the 24 launcher entries and all 24 workspace targets.
 - [x] Fixed Signature Resizer so its aspect-ratio checkbox controls whether the image is fitted proportionally or stretched to exact dimensions.
-- [x] Fixed stale/invalid file selections in Photo Resizer, Photo Compressor, Signature Resizer, Passport Photo Maker and Image Format Converter so an earlier file cannot be processed accidentally after a failed selection.
+- [x] Fixed stale/invalid file selections in Photo Resizer, Photo Compressor, Signature Resizer, Passport Photo Maker and Image Format Converter so an earlier file cannot be processed accidentally after a failed selection.\n- [x] Photo Resizer now preserves the selected dimensions when switching measurement units or DPI instead of resetting to the source image size.
 - [x] Fixed over-escaped regular expressions in AgriStack PDF text extraction and field validation; the extraction patterns now use digit, whitespace and non-digit classes as intended.
 - [x] Exercised the corrected AgriStack extraction patterns against synthetic mobile, Aadhaar, Farmer ID, name and land-area strings (5/5 pattern checks passed).\n- [ ] Run real browser processing tests with synthetic/redacted samples; source checks do not prove that CDN libraries, previews, downloads or PDF output work in a browser.
 
