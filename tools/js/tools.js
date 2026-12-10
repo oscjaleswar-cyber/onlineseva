@@ -1,0 +1,41 @@
+(() => {
+const tools=[
+["easy-card","Easy Card By EzySeva","cards","bi-person-vcard","Arrange a vertical 54 × 86 mm card on an A4 print sheet."],
+["agristack-card","AgriStack Farmer ID Card","cards","bi-flower1","Prepare a Farmer ID card layout from a supplied PDF."],
+["corp-tools","Corp Tools Pro","cards","bi-grid-3x3","Multi-crop layouts for common identity cards and certificates."],
+["aadhaar-smart","Aadhaar Tricolour Smart Card","cards","bi-credit-card-2-front","Prepare a print layout from a user-provided e-Aadhaar PDF."],
+["signature-check","Digital Signature & Green Tick","pdf","bi-patch-check","Inspect PDF signature information where supported; never add a fake verification mark."],
+["pdf-text-editor-pro","PDF Text Editor Pro","pdf","bi-pencil-square","Edit supported PDF text and export a new document."],
+["passport-photo","Pro Passport Photo Maker","photo","bi-person-square","Prepare passport photos and print sheets."],
+["photo-resizer","Photo Resizer","photo","bi-arrows-angle-expand","Resize photos in pixels, millimetres, centimetres, inches or percentage."],
+["photo-compressor","Photo Compressor","photo","bi-file-zip","Compress images to a target file size."],
+["signature-resizer","Signature Resizer","photo","bi-pen","Crop and prepare signature images for online forms."],
+["job-photo-sign","Job Application Photo & Sign","photo","bi-person-vcard","Prepare photo and signature files for application forms."],
+["pdf-compressor","PDF Compressor","pdf","bi-file-earmark-zip","Reduce PDF file size while preserving readability where possible."],
+["pdf-editor","PDF Editor","pdf","bi-file-earmark-pdf","Annotate, highlight, draw and arrange PDF pages."],
+["merge-pdf","Merge PDF","pdf","bi-files","Combine multiple PDF files into one document."],
+["split-pdf","Split PDF","pdf","bi-scissors","Extract selected pages into separate PDF files."],
+["delete-pdf-pages","Delete PDF Pages","pdf","bi-file-earmark-minus","Remove selected pages from a PDF."],
+["rotate-pdf","Rotate PDF","pdf","bi-arrow-clockwise","Rotate pages and save a corrected PDF."],
+["pic-to-pdf","Pic to PDF Converter","pdf","bi-filetype-pdf","Convert one or more images into a PDF."],
+["pdf-to-pic","PDF to Pic Converter","pdf","bi-file-image","Export PDF pages as high-quality JPG or PNG."],
+["image-converter","Image Format Converter","photo","bi-arrow-left-right","Convert between PNG, JPG and WEBP formats."],
+["words-to-pdf","Words to PDF","pdf","bi-file-earmark-word","Create a PDF from typed text or supported documents."],
+["pdf-to-words","PDF to Words / Text Extractor","pdf","bi-file-text","Extract selectable text from a PDF."],
+["qr-generator","QR Code Generator","utility","bi-qr-code","Create QR codes for text, links, phone numbers and UPI links."],
+["text-case","Text Case Converter","utility","bi-type","Convert text between uppercase, lowercase and title case."]
+];
+const grid=document.getElementById("toolGrid"),search=document.getElementById("toolSearch"),count=document.getElementById("resultCount");let category="all";
+function draw(){const q=search.value.trim().toLowerCase(),items=tools.filter(t=>(category==="all"||t[2]===category)&&(t[1]+" "+t[4]).toLowerCase().includes(q));grid.replaceChildren();items.forEach(t=>{const active=t[0]==="photo-resizer",card=document.createElement("article");card.className="tool-card"+(active?"":" soon");const ico=document.createElement("span");ico.className="tool-icon";ico.innerHTML='<i class="bi '+t[3]+'"></i>';const h=document.createElement("h3");h.textContent=t[1];const p=document.createElement("p");p.textContent=t[4];const b=document.createElement("button");b.type="button";b.textContent=active?"Open tool":"Coming soon";if(active)b.addEventListener("click",()=>{document.getElementById("resizer").hidden=false;document.getElementById("resizer").scrollIntoView({behavior:"smooth",block:"start"})});card.append(ico,h,p,b);grid.append(card)});count.textContent=items.length+" of 24 tools";if(!items.length){const p=document.createElement("p");p.className="hint";p.textContent="No matching tools found.";grid.append(p)}}
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));draw()});search.addEventListener("input",draw);
+let sourceImage=null,sourceURL=null,ratio=1;const el=id=>document.getElementById(id),file=el("photoFile"),w=el("width"),h=el("height"),unit=el("unit"),lock=el("lockRatio"),status=el("status");
+function toPx(v,u,dpi,dimension){if(u==="px")return v;if(u==="mm")return v*dpi/25.4;if(u==="cm")return v*dpi/2.54;if(u==="in")return v*dpi;if(u==="percent")return v/100*(dimension==="height"?sourceImage.naturalHeight:sourceImage.naturalWidth);return v}
+function fromPx(v,u,dpi,dimension){if(u==="px")return v;if(u==="mm")return v*25.4/dpi;if(u==="cm")return v*2.54/dpi;if(u==="in")return v/dpi;if(u==="percent")return v/(dimension==="height"?sourceImage.naturalHeight:sourceImage.naturalWidth)*100;return v}
+function showSize(){if(!sourceImage)return;const u=unit.value,d=+el("dpi").value;w.value=Math.max(1,Math.round(fromPx(sourceImage.naturalWidth,u,d,"width")*100)/100);h.value=Math.max(1,Math.round(fromPx(sourceImage.naturalHeight,u,d,"height")*100)/100)}
+file.addEventListener("change",()=>{const f=file.files&&file.files[0];if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){status.textContent="Please choose a JPG, PNG or WEBP image.";return}if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=URL.createObjectURL(f);const img=new Image();img.onload=()=>{sourceImage=img;ratio=img.naturalWidth/img.naturalHeight;el("preview").src=sourceURL;el("preview").hidden=false;el("emptyPreview").hidden=true;el("photoInfo").textContent=img.naturalWidth+" × "+img.naturalHeight+" px • "+(f.size/1024).toFixed(1)+" KB";showSize();el("downloadPhoto").disabled=false;status.textContent="Photo ready. Set your required dimensions."};img.onerror=()=>status.textContent="Could not read this image.";img.src=sourceURL});
+w.addEventListener("input",()=>{if(sourceImage&&lock.checked)h.value=Math.max(1,Math.round(+w.value/ratio*100)/100)});
+h.addEventListener("input",()=>{if(sourceImage&&lock.checked)w.value=Math.max(1,Math.round(+h.value*ratio*100)/100)});
+unit.addEventListener("change",showSize);el("dpi").addEventListener("change",showSize);el("quality").addEventListener("input",()=>el("qualityValue").textContent=el("quality").value+"%");el("format").addEventListener("change",()=>el("qualityRow").hidden=el("format").value==="image/png");el("closeResizer").addEventListener("click",()=>el("resizer").hidden=true);
+el("downloadPhoto").addEventListener("click",()=>{if(!sourceImage)return;const dpi=+el("dpi").value,u=unit.value;let width=Math.round(toPx(+w.value,u,dpi,"width")),height=Math.round(toPx(+h.value,u,dpi,"height"));if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1||width>12000||height>12000){status.textContent="Dimensions must be between 1 and 12,000 pixels.";return}if(lock.checked){if(document.activeElement===h)width=Math.round(height*ratio);else height=Math.round(width/ratio)}const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d");if(!ctx){status.textContent="Canvas is not available in this browser.";return}const mime=el("format").value;if(mime==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height)}ctx.drawImage(sourceImage,0,0,width,height);canvas.toBlob(blob=>{if(!blob){status.textContent="Could not export this image.";return}const url=URL.createObjectURL(blob),a=document.createElement("a"),ext=mime==="image/png"?"png":mime==="image/webp"?"webp":"jpg";a.href=url;a.download="online-solution-resized."+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status.textContent="Ready: "+width+" × "+height+" px • "+(blob.size/1024).toFixed(1)+" KB"},mime,mime==="image/png"?undefined:+el("quality").value/100)});
+el("year").textContent=new Date().getFullYear();draw();
+})();
