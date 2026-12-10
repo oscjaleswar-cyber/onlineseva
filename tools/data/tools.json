@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Tools Studio catalogue. Only Photo Resizer is implemented in this initial branch; remaining tools are not advertised as working until built and tested.",
+  "description": "Tools Studio catalogue. Five tools have client-side implementations; each still requires browser acceptance testing before production enablement.",
   "tools": [
     {
       "id": "photo-resizer",
@@ -76,8 +76,8 @@
       "id": "job-photo-sign",
       "name": "Job Application Photo & Sign",
       "category": "photo",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "pdf-compressor",
