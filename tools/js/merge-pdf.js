@@ -21,7 +21,7 @@ files.addEventListener("change",()=>{
 });
 button.addEventListener("click",async()=>{
  const chosen=Array.from(files.files||[]);
- if(chosen.length<2||!window.PDFLib)return;
+ if(chosen.length<2)return;if(!window.PDFLib){show("PDF processing library did not load. Refresh with an internet connection and try again.");return;}
  button.disabled=true;show("Merging PDFs locally…");
  try{
   const merged=await PDFLib.PDFDocument.create();
