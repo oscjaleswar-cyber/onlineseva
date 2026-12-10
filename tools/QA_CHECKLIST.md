@@ -62,6 +62,8 @@ This checklist separates source-code checks from real browser acceptance. A Java
 - [x] PDF file inputs are temporarily locked during processing in Merge, Split, Delete Pages, Rotate, PDF Editor, PDF Compressor, Pic to PDF, PDF to Pic, Signature Inspector and PDF Text Editor Pro; they unlock again after success or failure.
 - [x] Re-ran source QA after these fixes: all 16 JavaScript files parse, no missing static HTML IDs, no duplicate HTML IDs, and all 24 catalogue entries remain present.
 
+- [x] Image Format Converter and PDF-to-Text Extractor temporarily lock their file inputs during processing and restore the controls after completion or errors.
+
 ## Safety and privacy checks
 
 - Use synthetic or fully redacted sample files during QA; do not place real Aadhaar, Farmer ID, phone, or other personal details in screenshots or test reports.
