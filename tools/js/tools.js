@@ -45,6 +45,7 @@ file.addEventListener("change",()=>{
  const url=URL.createObjectURL(f);sourceURL=url;const img=new Image();
  img.onload=()=>{
   if(request!==photoLoadId){URL.revokeObjectURL(url);return}
+  if(img.naturalWidth*img.naturalHeight>50000000){URL.revokeObjectURL(url);sourceURL=null;el("photoInfo").textContent="Image dimensions are too large (maximum 50 megapixels).";status.textContent="Choose a smaller image.";return}
   sourceImage=img;ratio=img.naturalWidth/img.naturalHeight;el("preview").src=url;el("preview").hidden=false;el("emptyPreview").hidden=true;
   el("photoInfo").textContent=img.naturalWidth+" × "+img.naturalHeight+" px • "+(f.size/1024).toFixed(1)+" KB";showSize();el("downloadPhoto").disabled=false;status.textContent="Photo ready. Set your required dimensions."
  };
