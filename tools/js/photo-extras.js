@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const maxFile=20*1024*1024;
-const loadImage=(file,callback)=>{if(!file)return;if(file.size>maxFile){callback(new Error("Please use an image smaller than 20 MB."));return}if(!/^image\/(jpeg|png|webp)$/.test(file.type)){callback(new Error("Choose a JPG, PNG or WEBP image."));return}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>callback(null,{img,url,file});img.onerror=()=>{URL.revokeObjectURL(url);callback(new Error("This image could not be opened."))};img.src=url};
+const loadImage=(file,callback)=>{if(!file)return;if(file.size>maxFile){callback(new Error("Please use an image smaller than 20 MB."));return}if(!/^image\/(jpeg|png|webp)$/.test(file.type)){callback(new Error("Choose a JPG, PNG or WEBP image."));return}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{if(img.naturalWidth*img.naturalHeight>50000000){URL.revokeObjectURL(url);callback(new Error("Image dimensions are too large (maximum 50 megapixels)."));return}callback(null,{img,url,file})};img.onerror=()=>{URL.revokeObjectURL(url);callback(new Error("This image could not be opened."))};img.src=url};
 const download=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 const canvasBlob=(canvas,type,quality)=>new Promise(resolve=>canvas.toBlob(resolve,type,quality));
 const setStatus=(id,msg)=>{const n=$(id);if(n)n.textContent=msg};
