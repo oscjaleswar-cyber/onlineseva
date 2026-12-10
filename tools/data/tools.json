@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Tools Studio catalogue. Five tools have client-side implementations; each still requires browser acceptance testing before production enablement.",
+  "description": "Tools Studio catalogue. Six tools have client-side implementations; browser acceptance testing remains required.",
   "tools": [
     {
       "id": "photo-resizer",
@@ -97,8 +97,8 @@
       "id": "merge-pdf",
       "name": "Merge PDF",
       "category": "pdf",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "split-pdf",
