@@ -50,19 +50,19 @@ go.addEventListener("click",async()=>{
  go.disabled=true;setStatus("Creating professional front and back card…");
  try{
   const {PDFDocument,StandardFonts,rgb}=PDFLib,doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold),w=mm(85.6),h=mm(54),navy=rgb(.055,.16,.31),blue=rgb(.08,.31,.57),pale=rgb(.94,.97,.99),ink=rgb(.12,.17,.23),muted=rgb(.35,.42,.5),white=rgb(1,1,1);
-  const front=doc.addPage([w,h]);front.drawRectangle({x:0,y:0,width:w,height:h,color:pale});front.drawRectangle({x:0,y:h-mm(12),width:w,height:mm(12),color:navy});front.drawText("FARMER ID CARD",{x:mm(4),y:h-mm(7.5),size:10,font:bold,color:white});front.drawText("AGRICULTURE • FARMER PROFILE",{x:mm(4),y:h-mm(10.5),size:5.2,font,color:rgb(.82,.89,.97)});
+  const front=doc.addPage([w,h]);front.drawRectangle({x:0,y:0,width:w,height:h,color:pale});front.drawRectangle({x:0,y:h-mm(12),width:w,height:mm(12),color:navy});front.drawText("FARMER PROFILE - UNOFFICIAL",{x:mm(4),y:h-mm(7.5),size:9,font:bold,color:white});front.drawText("AGRICULTURE • FARMER PROFILE",{x:mm(4),y:h-mm(10.5),size:5.2,font,color:rgb(.82,.89,.97)});
   if(photoFile){const pic=await embedPhoto(doc,photoFile),pw=mm(21),ph=mm(27),scale=Math.min(pw/pic.width,ph/pic.height),iw=pic.width*scale,ih=pic.height*scale;front.drawRectangle({x:mm(4),y:mm(14),width:pw,height:ph,color:white,borderColor:rgb(.78,.83,.88),borderWidth:.6});front.drawImage(pic,{x:mm(4)+(pw-iw)/2,y:mm(14)+(ph-ih)/2,width:iw,height:ih});}
   const x=photoFile?mm(28):mm(4),max= w-x-mm(4);front.drawText("FARMER NAME",{x,y:h-mm(17),size:5.2,font:bold,color:muted});drawFit(front,v("agriName"),x,h-mm(22),max,8,bold,ink,55);
   front.drawText("FARMER ID",{x,y:h-mm(27),size:5,font:bold,color:muted});drawFit(front,farmerId,x,h-mm(31.5),max,7,bold,blue,38);
   front.drawText("MOBILE",{x,y:h-mm(36),size:5,font:bold,color:muted});drawFit(front,mobile||"Not provided",x,h-mm(40),max,6.2,font,ink,20);
   front.drawText("AADHAAR",{x,y:h-mm(44),size:5,font:bold,color:muted});drawFit(front,aadhaar||"Not provided",x,h-mm(48),max,6.2,font,ink,20);
+  front.drawRectangle({x:0,y:mm(2),width:w,height:mm(5),color:rgb(1,.92,.92)});front.drawText("UNOFFICIAL - NOT A GOVERNMENT ID",{x:mm(4),y:mm(3.6),size:5.5,font:bold,color:rgb(.65,.08,.08)});
   front.drawRectangle({x:0,y:0,width:w,height:mm(2),color:rgb(.12,.48,.29)});
   const back=doc.addPage([w,h]);back.drawRectangle({x:0,y:0,width:w,height:h,color:pale});back.drawRectangle({x:0,y:h-mm(10),width:w,height:mm(10),color:navy});back.drawText("FARM & LOCATION DETAILS",{x:mm(4),y:h-mm(6.8),size:8.5,font:bold,color:white});
   const rows=[["ADDRESS",v("agriAddress")],["LAND AREA",v("agriLand")],["DISTRICT",v("agriDistrict")],["BLOCK",v("agriBlock")],["VILLAGE",v("agriVillage")]];
   let yy=h-mm(16);for(const [label,value] of rows){back.drawText(label,{x:mm(4),y:yy,size:5,font:bold,color:muted});drawFit(back,value||"Not provided",mm(25),yy,mm(56),6.1,font,ink,75);yy-=mm(7);}
-  let qrData=v("agriQrValue")||farmerId;
-  if(window.QRCode){const holder=document.createElement("div");new QRCode(holder,{text:qrData,width:120,height:120,correctLevel:QRCode.CorrectLevel.M});const canvas=holder.querySelector("canvas");if(canvas){const q=await doc.embedPng(await (await new Promise(r=>canvas.toBlob(r,"image/png"))).arrayBuffer());back.drawImage(q,{x:w-mm(20),y:mm(3),width:mm(15),height:mm(15)});}}
-  back.drawText("Scan QR for Farmer ID reference",{x:mm(4),y:mm(4),size:4.5,font,color:muted});
+  back.drawText("UNOFFICIAL - NOT A GOVERNMENT ID",{x:mm(4),y:mm(4),size:6,font:bold,color:rgb(.65,.08,.08)});
+  back.drawText("Self-prepared profile layout. Not issued, verified or endorsed by any government department.",{x:mm(4),y:mm(1.5),size:3.5,font,color:muted});
   const bytes=await doc.save(),blob=new Blob([bytes],{type:"application/pdf"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="agristack-farmer-id-front-back-cr80.pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
   setStatus("Two-page CR80 card PDF created: page 1 FRONT, page 2 BACK. Check every detail before printing.");
  }catch(e){setStatus("Could not create the card: "+(e.message||"please check the selected photo and fields."));}
