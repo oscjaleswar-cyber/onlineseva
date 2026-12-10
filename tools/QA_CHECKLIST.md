@@ -21,7 +21,7 @@ This checklist separates source-code checks from real browser acceptance. A Java
 | # | Tool | Browser test to perform | Current known limit | Status |
 |---:|---|---|---|---|
 | 1 | Easy Card By EzySeva | Front-only and front+back image; verify A4 pages and duplex alignment | Uses user-provided artwork; no card-data extraction | Pending |
-| 2 | AgriStack Farmer ID Card | Redacted sample PDF, manual field correction, photo, front/back PDF and QR | Best-effort text extraction; photo supplied separately; visibly marked unofficial; no government QR or verification | Pending |
+| 2 | AgriStack Farmer ID Card | Synthetic/redacted sample PDF, manual field correction, photo, front/back unofficial profile PDF; confirm no QR is added | Best-effort text extraction; photo supplied separately; visibly marked unofficial; no government QR or verification | Pending |
 | 3 | Corp Tools Pro | Crop coordinates, 1–12 copies, A4 output boundaries | Basic crop sheet; not an identity verification service | Pending |
 | 4 | Aadhaar Tricolour Smart Card | Redacted sample e-Aadhaar PDF, page selection, CR80 output dimensions | Current version fits a rendered PDF page into CR80; not official PVC issuance or verification | Pending |
 | 5 | Digital Signature & Green Tick | PDF with and without signature form fields | Detects fields only; no cryptographic verification or authenticity verdict | Pending |
