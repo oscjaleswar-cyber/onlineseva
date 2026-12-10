@@ -14,7 +14,7 @@ button.addEventListener("click",async()=>{
  if(!pdfFile)return;if(!window.PDFLib){show("PDF processing library did not load. Refresh with an internet connection and try again.");return;}
  const raw=$("splitRanges").value.trim();
  if(!raw){show("Enter pages to extract, such as 1-3, 5.");return}
- button.disabled=true;show("Reading PDF…");
+ button.disabled=true;input.disabled=true;show("Reading PDF…");
  try{
   const source=await PDFLib.PDFDocument.load(await pdfFile.arrayBuffer());
   const total=source.getPageCount(),pages=new Set();
