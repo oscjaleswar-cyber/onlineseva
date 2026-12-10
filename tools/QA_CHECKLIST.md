@@ -68,6 +68,8 @@ This checklist separates source-code checks from real browser acceptance. A Java
 
 - [x] Words to PDF validates text length and font-size bounds, wraps long titles, enforces a 100-page limit, and restores its button state after export errors.
 
+- [x] Photo Resizer, Photo Compressor, Signature Resizer, Passport Photo Maker, Job Application Photo & Sign and Image Format Converter reject decoded images above 50 megapixels before canvas processing.
+
 ## Safety and privacy checks
 
 - Use synthetic or fully redacted sample files during QA; do not place real Aadhaar, Farmer ID, phone, or other personal details in screenshots or test reports.
