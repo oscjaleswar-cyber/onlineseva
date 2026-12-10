@@ -5,7 +5,7 @@ const tools=[
 ["corp-tools","Corp Tools Pro","cards","bi-grid-3x3","Multi-crop layouts for common identity cards and certificates."],
 ["aadhaar-smart","Aadhaar Tricolour Smart Card","cards","bi-credit-card-2-front","Prepare a print layout from a user-provided e-Aadhaar PDF."],
 ["signature-check","Digital Signature & Green Tick","pdf","bi-patch-check","Inspect PDF signature information where supported; never add a fake verification mark."],
-["pdf-text-editor-pro","PDF Text Editor Pro","pdf","bi-pencil-square","Edit supported PDF text and export a new document."],
+["pdf-text-editor-pro","PDF Text Editor Pro","pdf","bi-pencil-square","Add formatted text overlays to PDF pages and export a new document."],
 ["passport-photo","Pro Passport Photo Maker","photo","bi-person-square","Prepare passport photos and print sheets."],
 ["photo-resizer","Photo Resizer","photo","bi-arrows-angle-expand","Resize photos in pixels, millimetres, centimetres, inches or percentage."],
 ["photo-compressor","Photo Compressor","photo","bi-file-zip","Compress images to a target file size."],
