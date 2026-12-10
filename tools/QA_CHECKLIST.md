@@ -45,6 +45,17 @@ This checklist separates source-code checks from real browser acceptance. A Java
 | 23 | QR Code Generator | Text, URL, phone and UPI payloads; PNG download | QR encodes supplied text; it does not validate payment or ownership | Pending |
 | 24 | Text Case Converter | Upper/lower/title/sentence and copy actions | Case conversion may vary for language-specific casing | Pending |
 
+## Latest source review — 10 Dec 2026
+
+- [x] Rechecked all 16 JavaScript files for syntax errors.
+- [x] Rechecked static element lookups against the HTML: no missing IDs.
+- [x] Rechecked HTML IDs: no duplicates.
+- [x] Rechecked the 24 launcher entries and all 24 workspace targets.
+- [x] Fixed Signature Resizer so its aspect-ratio checkbox controls whether the image is fitted proportionally or stretched to exact dimensions.
+- [x] Fixed stale/invalid file selections in Photo Resizer, Photo Compressor, Signature Resizer, Passport Photo Maker and Image Format Converter so an earlier file cannot be processed accidentally after a failed selection.
+- [x] Fixed over-escaped regular expressions in AgriStack PDF text extraction and field validation; the extraction patterns now use digit, whitespace and non-digit classes as intended.
+- [ ] Run real browser processing tests with synthetic/redacted samples; source checks do not prove that CDN libraries, previews, downloads or PDF output work in a browser.
+
 ## Safety and privacy checks
 
 - Use synthetic or fully redacted sample files during QA; do not place real Aadhaar, Farmer ID, phone, or other personal details in screenshots or test reports.
