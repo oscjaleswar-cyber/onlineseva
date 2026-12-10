@@ -8,7 +8,7 @@ const load=(file,done)=>{
  if(file.size>maxInput){done(new Error("Each image must be under 20 MB."));return}
  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){done(new Error("Choose JPG, PNG or WEBP images."));return}
  const url=URL.createObjectURL(file),img=new Image();
- img.onload=()=>done(null,{img,url,file});
+ img.onload=()=>{if(img.naturalWidth*img.naturalHeight>50000000){URL.revokeObjectURL(url);done(new Error("Image dimensions are too large (maximum 50 megapixels)."));return}done(null,{img,url,file})};
  img.onerror=()=>{URL.revokeObjectURL(url);done(new Error("Could not open this image."))};
  img.src=url;
 };
