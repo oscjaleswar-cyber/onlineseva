@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "description": "Tools Studio catalogue. Only Photo Resizer is implemented in this initial branch; remaining tools are not advertised as working until built and tested.",
+  "tools": [
+    {
+      "id": "photo-resizer",
+      "name": "Photo Resizer",
+      "category": "photo",
+      "enabled": true,
+      "status": "implemented-client-side"
+    },
+    {
+      "id": "easy-card",
+      "name": "Easy Card By EzySeva",
+      "category": "cards",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "agristack-card",
+      "name": "AgriStack Farmer ID Card",
+      "category": "cards",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "corp-tools",
+      "name": "Corp Tools Pro",
+      "category": "cards",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "aadhaar-smart",
+      "name": "Aadhaar Tricolour Smart Card",
+      "category": "cards",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "signature-check",
+      "name": "Digital Signature & Green Tick",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "pdf-text-editor-pro",
+      "name": "PDF Text Editor Pro",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "passport-photo",
+      "name": "Pro Passport Photo Maker",
+      "category": "photo",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "photo-compressor",
+      "name": "Photo Compressor",
+      "category": "photo",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "signature-resizer",
+      "name": "Signature Resizer",
+      "category": "photo",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "job-photo-sign",
+      "name": "Job Application Photo & Sign",
+      "category": "photo",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "pdf-compressor",
+      "name": "PDF Compressor",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "pdf-editor",
+      "name": "PDF Editor",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "merge-pdf",
+      "name": "Merge PDF",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "split-pdf",
+      "name": "Split PDF",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "delete-pdf-pages",
+      "name": "Delete PDF Pages",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "rotate-pdf",
+      "name": "Rotate PDF",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "pic-to-pdf",
+      "name": "Pic to PDF Converter",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "pdf-to-pic",
+      "name": "PDF to Pic Converter",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "image-converter",
+      "name": "Image Format Converter",
+      "category": "photo",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "words-to-pdf",
+      "name": "Words to PDF",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "pdf-to-words",
+      "name": "PDF to Words / Text Extractor",
+      "category": "pdf",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "qr-generator",
+      "name": "QR Code Generator",
+      "category": "utility",
+      "enabled": false,
+      "status": "planned"
+    },
+    {
+      "id": "text-case",
+      "name": "Text Case Converter",
+      "category": "utility",
+      "enabled": false,
+      "status": "planned"
+    }
+  ]
+}
