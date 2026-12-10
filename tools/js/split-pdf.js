@@ -11,7 +11,7 @@ input.addEventListener("change",()=>{
  button.disabled=!pdfFile;show(pdfFile?"Enter page numbers or ranges.":"Choose a PDF to begin.");
 });
 button.addEventListener("click",async()=>{
- if(!pdfFile||!window.PDFLib)return;
+ if(!pdfFile)return;if(!window.PDFLib){show("PDF processing library did not load. Refresh with an internet connection and try again.");return;}
  const raw=$("splitRanges").value.trim();
  if(!raw){show("Enter pages to extract, such as 1-3, 5.");return}
  button.disabled=true;show("Reading PDF…");
