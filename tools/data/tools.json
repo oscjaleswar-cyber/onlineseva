@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Tools Studio catalogue. Thirteen tools have client-side implementations; browser acceptance testing remains required.",
+  "description": "All 24 tools have client-side implementations or documented local processing limits. Browser acceptance testing remains required.",
   "tools": [
     {
       "id": "photo-resizer",
@@ -13,43 +13,43 @@
       "id": "easy-card",
       "name": "Easy Card By EzySeva",
       "category": "cards",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "agristack-card",
       "name": "AgriStack Farmer ID Card",
       "category": "cards",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "corp-tools",
       "name": "Corp Tools Pro",
       "category": "cards",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "aadhaar-smart",
       "name": "Aadhaar Tricolour Smart Card",
       "category": "cards",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "signature-check",
       "name": "Digital Signature & Green Tick",
       "category": "pdf",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "pdf-text-editor-pro",
       "name": "PDF Text Editor Pro",
       "category": "pdf",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "passport-photo",
@@ -139,36 +139,36 @@
       "id": "image-converter",
       "name": "Image Format Converter",
       "category": "photo",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "words-to-pdf",
       "name": "Words to PDF",
       "category": "pdf",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "pdf-to-words",
       "name": "PDF to Words / Text Extractor",
       "category": "pdf",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "qr-generator",
       "name": "QR Code Generator",
       "category": "utility",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     },
     {
       "id": "text-case",
       "name": "Text Case Converter",
       "category": "utility",
-      "enabled": false,
-      "status": "planned"
+      "enabled": true,
+      "status": "implemented-client-side"
     }
   ]
 }
