@@ -24,11 +24,12 @@ button.addEventListener("click",async()=>{
  if(chosen.length<2)return;if(!window.PDFLib){show("PDF processing library did not load. Refresh with an internet connection and try again.");return;}
  button.disabled=true;files.disabled=true;show("Merging PDFs locally…");
  try{
-  const merged=await PDFLib.PDFDocument.create();
+  const merged=await PDFLib.PDFDocument.create();let mergedPageCount=0;
   for(let i=0;i<chosen.length;i++){
    show("Reading PDF "+(i+1)+" of "+chosen.length+"…");
    const bytes=await chosen[i].arrayBuffer();
    const source=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:false});
+   mergedPageCount+=source.getPageCount();if(mergedPageCount>500)throw Error("Combined PDF page limit is 500 pages.");
    const pages=await merged.copyPages(source,source.getPageIndices());
    pages.forEach(page=>merged.addPage(page));
   }
