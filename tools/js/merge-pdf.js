@@ -22,7 +22,7 @@ files.addEventListener("change",()=>{
 button.addEventListener("click",async()=>{
  const chosen=Array.from(files.files||[]);
  if(chosen.length<2)return;if(!window.PDFLib){show("PDF processing library did not load. Refresh with an internet connection and try again.");return;}
- button.disabled=true;show("Merging PDFs locally…");
+ button.disabled=true;files.disabled=true;show("Merging PDFs locally…");
  try{
   const merged=await PDFLib.PDFDocument.create();
   for(let i=0;i<chosen.length;i++){
@@ -40,6 +40,6 @@ button.addEventListener("click",async()=>{
   show("Merged successfully • "+merged.getPageCount()+" pages • "+(blob.size/1024).toFixed(1)+" KB.");
  }catch(error){
   show("Could not merge these files. A PDF may be damaged, encrypted or unsupported. "+(error&&error.message?error.message:""));
- }finally{button.disabled=files.files.length<2}
+ }finally{files.disabled=false;button.disabled=files.files.length<2}
 });
 })();
