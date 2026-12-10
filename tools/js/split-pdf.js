@@ -17,7 +17,7 @@ button.addEventListener("click",async()=>{
  button.disabled=true;input.disabled=true;show("Reading PDF…");
  try{
   const source=await PDFLib.PDFDocument.load(await pdfFile.arrayBuffer());
-  const total=source.getPageCount(),pages=new Set();
+  const total=source.getPageCount();if(total>500)throw Error("This tool supports PDFs up to 500 pages.");const pages=new Set();
   for(const part of raw.split(",")){
    const p=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
    if(!p)throw new Error("Invalid page range: "+part);
