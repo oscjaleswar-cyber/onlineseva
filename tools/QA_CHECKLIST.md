@@ -64,6 +64,8 @@ This checklist separates source-code checks from real browser acceptance. A Java
 
 - [x] Image Format Converter and PDF-to-Text Extractor temporarily lock their file inputs during processing and restore the controls after completion or errors.
 
+- [x] Card tools now validate the Aadhaar PDF size/type, lock PDF/image inputs during export, and ignore stale Corp Tools image loads; AgriStack now limits PDF parsing to 50 MB / 200 pages and validates optional photo format/size.
+
 ## Safety and privacy checks
 
 - Use synthetic or fully redacted sample files during QA; do not place real Aadhaar, Farmer ID, phone, or other personal details in screenshots or test reports.
