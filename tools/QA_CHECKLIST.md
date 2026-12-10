@@ -70,6 +70,11 @@ This checklist separates source-code checks from real browser acceptance. A Java
 
 - [x] Photo Resizer, Photo Compressor, Signature Resizer, Passport Photo Maker, Job Application Photo & Sign and Image Format Converter reject decoded images above 50 megapixels before canvas processing.
 
+- [x] Tool Studio launcher opens one workspace at a time, exposes aria-controls/expanded state, and synchronizes close-button state; reduced-motion preference is respected.
+- [x] Tool Studio CSS adds keyboard focus indicators, clearer file-picker controls, mobile form spacing, textarea styling, and readable status wrapping.
+- [x] PDF page rendering is capped at 30 megapixels per output page; Pic to PDF checks decoded image dimensions (50 MP) and supports WebP conversion without requiring createImageBitmap.
+- [x] Merge PDF is capped at 500 combined pages; Split, Delete Pages, Rotate, PDF Editor, PDF Compressor, PDF Text Editor Pro and Signature Inspector reject PDFs over 500 pages.
+
 ## Safety and privacy checks
 
 - Use synthetic or fully redacted sample files during QA; do not place real Aadhaar, Farmer ID, phone, or other personal details in screenshots or test reports.
