@@ -31,6 +31,6 @@ button.addEventListener("click",async()=>{
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="online-solution-extracted-pages.pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
   show("Extracted "+indices.length+" page(s) from "+total+" pages successfully.");
  }catch(e){show(e.message||"Could not split this PDF.");}
- finally{button.disabled=!pdfFile}
+ finally{input.disabled=false;button.disabled=!pdfFile}
 });
 })();
