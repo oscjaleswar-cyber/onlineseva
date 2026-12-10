@@ -75,6 +75,8 @@ This checklist separates source-code checks from real browser acceptance. A Java
 - [x] PDF page rendering is capped at 30 megapixels per output page; Pic to PDF checks decoded image dimensions (50 MP) and supports WebP conversion without requiring createImageBitmap.
 - [x] Merge PDF is capped at 500 combined pages; Split, Delete Pages, Rotate, PDF Editor, PDF Compressor, PDF Text Editor Pro and Signature Inspector reject PDFs over 500 pages.
 
+- [x] Photo Resizer export is capped at 50 megapixels; card-tool image decoding is capped at 50 megapixels and card PDF page rendering at 30 megapixels.
+
 ## Safety and privacy checks
 
 - Use synthetic or fully redacted sample files during QA; do not place real Aadhaar, Farmer ID, phone, or other personal details in screenshots or test reports.
