@@ -14,7 +14,7 @@ let corpFile=null,corpImage=null,corpUrl=null;$("corpImageFile").addEventListene
   else $("corpImageInfo").textContent="No image selected.";
   $("corpToolsGo").disabled=!corpImage;$("corpToolsStatus").textContent=corpImage?"Enter crop coordinates and number of copies.":"Choose an image.";
  }catch(e){corpFile=null;$("corpImageFile").value="";$("corpImageInfo").textContent="No valid image selected.";$("corpToolsStatus").textContent=e.message||"Could not load image.";}
-});;$("corpToolsGo").addEventListener("click",async()=>{
+});$("corpToolsGo").addEventListener("click",async()=>{
  if(!corpImage)return;
  const button=$("corpToolsGo");button.disabled=true;
  try{
@@ -28,6 +28,6 @@ let corpFile=null,corpImage=null,corpUrl=null;$("corpImageFile").addEventListene
   download(new Blob([await doc.save()],{type:"application/pdf"}),"corp-tools-a4-crop-sheet.pdf");$("corpToolsStatus").textContent="A4 crop sheet generated with "+copies+" copies.";
  }catch(e){$("corpToolsStatus").textContent=e.message||"Could not create the A4 crop sheet.";}
  finally{button.disabled=!corpImage;}
-});;
+});
 bindImageTool("aadhaarPdfFile","aadhaarPdfInfo","aadhaarSmartGo","aadhaarSmartStatus",async file=>{if(!window.PDFLib){$("aadhaarSmartStatus").textContent="PDF library did not load. Refresh with an internet connection.";return;}const n=+$("aadhaarPage").value;if(!Number.isInteger(n)||n<1)throw Error("Enter a valid page number.");const png=await pdfPageAsPng(file,n),doc=await PDFLib.PDFDocument.create(),img=await doc.embedPng(png),w=mm(85.6),h=mm(54),page=doc.addPage([w,h]),scale=Math.min(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;page.drawImage(img,{x:(w-iw)/2,y:(h-ih)/2,width:iw,height:ih});page.drawRectangle({x:0,y:h/2-mm(3.2),width:w,height:mm(6.4),color:PDFLib.rgb(1,1,1),opacity:.82});page.drawText("UNOFFICIAL PRINT LAYOUT",{x:mm(8),y:h/2-mm(1.3),size:7,font:await doc.embedFont(PDFLib.StandardFonts.HelveticaBold),color:PDFLib.rgb(.65,.08,.08)});page.drawRectangle({x:0,y:h-mm(1.2),width:w,height:mm(1.2),color:PDFLib.rgb(1,.55,.1)});page.drawRectangle({x:0,y:0,width:w,height:mm(1.2),color:PDFLib.rgb(.08,.55,.28)});download(new Blob([await doc.save()],{type:"application/pdf"}),"aadhaar-cr80-layout.pdf");$("aadhaarSmartStatus").textContent="CR80 tricolour layout ready. No Aadhaar verification or government service was performed.";});
 })();
