@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const SMARTPRINT_URL = "https://smartprint-643.pages.dev/";
+  const SMARTPRINT_URL = "https://smartprint-643.pages.dev/login.html";
   const SMARTPRINT_ORIGIN = "https://smartprint-643.pages.dev";
   let overlay = null;
 
