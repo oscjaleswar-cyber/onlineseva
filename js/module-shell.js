@@ -3,6 +3,7 @@
   const SMARTPRINT_URL = "https://smartprint-643.pages.dev/login.html";
   const SMARTPRINT_ORIGIN = "https://smartprint-643.pages.dev";
   let overlay = null;
+  let smartPrintWindow = null;
 
   function buildChooser() {
     const portal = document.getElementById("portalApp");
@@ -38,6 +39,10 @@
         try { sessionStorage.setItem("osd_active_module", "online-seva"); } catch {}
       });
       overlay.querySelector("#openSmartPrint").addEventListener("click", () => {
+        if (smartPrintWindow && !smartPrintWindow.closed) {
+          try { smartPrintWindow.focus(); } catch {}
+          return;
+        }
         const child = window.open(SMARTPRINT_URL, "_blank");
         if (!child) {
           const note = overlay.querySelector(".module-parent-note");
@@ -45,6 +50,7 @@
           note.querySelector("small").textContent = "Popup blocked. Allow pop-ups for Online Seva, then select SmartPrint again.";
           return;
         }
+        smartPrintWindow = child;
         try { child.focus(); } catch {}
       });
     }
@@ -58,12 +64,22 @@
     const observer = new MutationObserver(() => {
       if (portal.classList.contains("d-none")) {
         if (overlay) overlay.hidden = true;
+        if (smartPrintWindow && !smartPrintWindow.closed) {
+          try { smartPrintWindow.close(); } catch {}
+          smartPrintWindow = null;
+        }
       } else {
         buildChooser();
       }
     });
     observer.observe(portal, { attributes: true, attributeFilter: ["class"] });
   }
+
+  window.addEventListener("pagehide", () => {
+    if (smartPrintWindow && !smartPrintWindow.closed) {
+      try { smartPrintWindow.close(); } catch {}
+    }
+  }, { once: true });
 
   window.addEventListener("message", event => {
     if (event.origin !== SMARTPRINT_ORIGIN || event.data?.type !== "SMARTPRINT_LOGOUT") return;
