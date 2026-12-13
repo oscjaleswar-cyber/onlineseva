@@ -4,6 +4,12 @@
   const SMARTPRINT_ORIGIN = "https://smartprint-643.pages.dev";
   let overlay = null;
   let smartPrintWindow = null;
+  let moduleButton = null;
+
+  function showChooser() {
+    if (overlay) overlay.hidden = false;
+    try { window.focus(); } catch {}
+  }
 
   function buildChooser() {
     const portal = document.getElementById("portalApp");
@@ -15,10 +21,13 @@
       overlay.setAttribute("aria-labelledby", "moduleChooserTitle");
       overlay.innerHTML = `
         <div class="module-chooser-inner">
-          <div class="module-brand"><span class="module-brand-mark">OS</span><div><strong>ONLINE SEVA</strong><small>Unified Digital Service Platform</small></div></div>
+          <div class="module-chooser-top">
+            <div class="module-brand"><span class="module-brand-mark"><i class="bi bi-grid-1x2-fill"></i></span><div><strong>ONLINE SEVA</strong><small>Unified Digital Service Platform</small></div></div>
+            <button type="button" class="module-final-exit" id="moduleFinalExit"><i class="bi bi-box-arrow-right"></i> Final Exit</button>
+          </div>
           <span class="module-kicker">WELCOME TO YOUR WORKSPACE</span>
           <h1 id="moduleChooserTitle">Choose a Module</h1>
-          <p class="module-intro">Select the workspace you want to use. Online Seva remains your parent window while SmartPrint works separately.</p>
+          <p class="module-intro">Open either workspace, or keep both running in separate windows at the same time.</p>
           <div class="module-cards">
             <button type="button" class="module-card module-card-online" id="openOnlineSeva">
               <span class="module-icon"><i class="bi bi-grid-1x2-fill"></i></span>
@@ -31,9 +40,10 @@
               <span class="module-arrow"><i class="bi bi-box-arrow-up-right"></i></span>
             </button>
           </div>
-          <div class="module-parent-note"><i class="bi bi-shield-check"></i><span><strong>Online Seva Parent Window – Always Active</strong><small>Keep this window open. Closing it will close the SmartPrint window opened from here.</small></span></div>
+          <div class="module-parent-note"><i class="bi bi-shield-check"></i><span><strong>Online Seva Parent Window – Always Active</strong><small>SmartPrint opens in a separate window. You can return here and use both workspaces simultaneously.</small></span></div>
         </div>`;
       portal.prepend(overlay);
+
       overlay.querySelector("#openOnlineSeva").addEventListener("click", () => {
         overlay.hidden = true;
         try { sessionStorage.setItem("osd_active_module", "online-seva"); } catch {}
@@ -54,8 +64,33 @@
         smartPrintWindow = child;
         try { child.focus(); } catch {}
       });
+      overlay.querySelector("#moduleFinalExit").addEventListener("click", () => {
+        const logout = document.getElementById("logoutButton");
+        if (logout) logout.click();
+      });
     }
-    if (!portal.classList.contains("d-none")) overlay.hidden = false;
+
+    if (!moduleButton) {
+      moduleButton = document.createElement("button");
+      moduleButton.type = "button";
+      moduleButton.id = "moduleSwitchButton";
+      moduleButton.className = "module-switch-button";
+      moduleButton.innerHTML = '<i class="bi bi-grid-1x2-fill"></i><span>Modules</span>';
+      moduleButton.setAttribute("aria-label", "Open module chooser");
+      moduleButton.addEventListener("click", showChooser);
+      portal.append(moduleButton);
+    }
+    const isLoggedIn = !portal.classList.contains("d-none");
+    if (isLoggedIn && !overlay.dataset.initialized) {
+      overlay.hidden = false;
+      overlay.dataset.initialized = "true";
+    }
+    if (!isLoggedIn) {
+      overlay.hidden = true;
+      moduleButton.hidden = true;
+    } else {
+      moduleButton.hidden = !overlay.hidden;
+    }
   }
 
   function watchPortal() {
@@ -65,6 +100,7 @@
     const observer = new MutationObserver(() => {
       if (portal.classList.contains("d-none")) {
         if (overlay) overlay.hidden = true;
+        if (moduleButton) moduleButton.hidden = true;
         if (smartPrintWindow && !smartPrintWindow.closed) {
           try { smartPrintWindow.close(); } catch {}
           smartPrintWindow = null;
@@ -84,8 +120,8 @@
 
   window.addEventListener("message", event => {
     if (event.origin !== SMARTPRINT_ORIGIN || event.data?.type !== "SMARTPRINT_LOGOUT") return;
-    if (overlay) overlay.hidden = false;
-    try { window.focus(); } catch {}
+    showChooser();
+    if (moduleButton) moduleButton.hidden = true;
   });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watchPortal, { once: true });
