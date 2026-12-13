@@ -1,4 +1,4 @@
-const APP = { data: null, modal: null, allServices: [], elements: {}, supabase: null, profile: null, user: null, customers: [] };
+const APP = { data: null, modal: null, allServices: [], elements: {}, supabase: null, profile: null, user: null, customers: [], smartPrintWindow: null };
 
  document.addEventListener("DOMContentLoaded", async () => {
   APP.elements = {
@@ -44,7 +44,22 @@ function bindAuthForms() {
   document.getElementById("registerForm")?.addEventListener("submit", registerCustomer);
   document.getElementById("forgotForm")?.addEventListener("submit", sendPasswordReset);
   document.getElementById("updatePasswordForm")?.addEventListener("submit", updatePassword);
-  document.getElementById("logoutButton")?.addEventListener("click", async () => { await APP.supabase?.auth.signOut(); });
+  document.getElementById("openSmartPrintModule")?.addEventListener("click", openSmartPrintModule);
+  window.addEventListener("message", event => {
+    if (event.origin !== "https://smartprint-643.pages.dev" || event.source !== APP.smartPrintWindow) return;
+    if (event.data?.type === "SMARTPRINT_RETURN") {
+      APP.smartPrintWindow = null;
+      window.focus();
+    }
+  });
+  document.getElementById("logoutButton")?.addEventListener("click", async () => {
+    const child = APP.smartPrintWindow;
+    if (child && !child.closed) {
+      try { child.postMessage({ type: "ONLINE_SEVA_LOGOUT" }, "https://smartprint-643.pages.dev"); } catch {}
+      window.setTimeout(() => { try { if (!child.closed) child.close(); } catch {} }, 1200);
+    }
+    await APP.supabase?.auth.signOut();
+  });
   document.getElementById("refreshCustomers")?.addEventListener("click", loadCustomers);
   document.getElementById("cmsTab")?.addEventListener("click",()=>showAdminTab("cms"));
   bindServiceManager();
@@ -52,6 +67,25 @@ function bindAuthForms() {
   document.getElementById("cmsSaveButton")?.addEventListener("click", saveCmsContent);
   document.getElementById("cmsReloadButton")?.addEventListener("click", async () => { await loadCmsContent(); renderApp(APP.data); populateCmsForm(); renderServiceManager(); });
   document.getElementById("cmsUploadButton")?.addEventListener("click", uploadCmsAsset);
+}
+
+
+function openSmartPrintModule() {
+  if (APP.smartPrintWindow && !APP.smartPrintWindow.closed) {
+    APP.smartPrintWindow.focus();
+    return;
+  }
+  const child = window.open(
+    "https://smartprint-643.pages.dev/login.html",
+    "onlineSevaSmartPrint",
+    "popup=yes,width=1440,height=900,resizable=yes,scrollbars=yes"
+  );
+  if (!child) {
+    window.alert("SmartPrint Window ଖୋଲିବା ପାଇଁ ଏହି Website ର Pop-ups Allow କରନ୍ତୁ।");
+    return;
+  }
+  APP.smartPrintWindow = child;
+  child.focus();
 }
 
 function showAuthForm(name) {
