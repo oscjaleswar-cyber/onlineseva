@@ -8,6 +8,7 @@
 
   function showChooser() {
     if (overlay) overlay.hidden = false;
+    if (moduleButton) moduleButton.hidden = true;
     try { window.focus(); } catch {}
   }
 
@@ -46,6 +47,7 @@
 
       overlay.querySelector("#openOnlineSeva").addEventListener("click", () => {
         overlay.hidden = true;
+        if (moduleButton) moduleButton.hidden = false;
         try { sessionStorage.setItem("osd_active_module", "online-seva"); } catch {}
       });
       overlay.querySelector("#openSmartPrint").addEventListener("click", () => {
