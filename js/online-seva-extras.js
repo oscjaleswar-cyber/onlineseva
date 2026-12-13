@@ -131,12 +131,28 @@
     if (retailerChoice) localStorage.setItem("os-retailer-music-off", "1");
     setMusicButton(false);
   }
+  let musicPoller = null;
   async function initMusic() {
     mountMusicControl();
     musicConfig = await readMusicConfig();
-    if (!musicConfig?.enabled || !musicConfig.audio_url) { setMusicButton(false); return; }
-    if (localStorage.getItem("os-retailer-music-off") === "1") { setMusicButton(false); return; }
-    await playMusic(false); // Browser autoplay policies may require the retailer's first tap.
+    if (!musicConfig?.enabled || !musicConfig.audio_url) { setMusicButton(false); }
+    else if (localStorage.getItem("os-retailer-music-off") !== "1") {
+      await playMusic(false); // Browser autoplay policies may require the retailer's first tap.
+    }
+    if (!musicPoller) {
+      musicPoller = setInterval(async () => {
+        const latest = await readMusicConfig();
+        const changed = latest?.audio_url !== musicConfig?.audio_url || Boolean(latest?.enabled) !== Boolean(musicConfig?.enabled);
+        musicConfig = latest;
+        if (!latest?.enabled || !latest.audio_url) stopMusic(false);
+        else if (musicAudio && !musicAudio.paused) {
+          if (changed) { musicAudio.src = latest.audio_url; musicAudio.loop = true; musicAudio.play().catch(() => setMusicButton(false)); }
+          musicAudio.volume = Math.max(0, Math.min(1, Number(latest.volume ?? 0.25)));
+        } else if (localStorage.getItem("os-retailer-music-off") !== "1") {
+          await playMusic(false);
+        }
+      }, 20000);
+    }
   }
 
   function mountMusicAdmin() {
