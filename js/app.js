@@ -76,7 +76,7 @@ function openSmartPrintModule() {
     return;
   }
   const child = window.open(
-    "https://smartprint-643.pages.dev/login.html",
+    `https://smartprint-643.pages.dev/login.html?parentOrigin=${encodeURIComponent(window.location.origin)}`,
     "onlineSevaSmartPrint",
     "popup=yes,width=1440,height=900,resizable=yes,scrollbars=yes"
   );
