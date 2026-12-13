@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const cfg = window.SUPABASE_CONFIG || {};
-  let client = null, musicAudio = null, musicConfig = null, loadingStarted = false, retailerMusicPreferenceKey = "os-retailer-music-off";
+  let client = null, musicAudio = null, musicConfig = null, loadingStarted = false, loadingCleanup = null, retailerMusicPreferenceKey = "os-retailer-music-off";
 
   function supabaseClient() {
     if (!client && window.supabase && cfg.url && cfg.anonKey && !String(cfg.url).includes("YOUR_") && !String(cfg.anonKey).includes("YOUR_")) {
@@ -58,7 +58,8 @@
     };
     const started = Date.now();
     let observer = null;
-    const cleanup = () => { if (observer) observer.disconnect(); app.removeEventListener("load", evaluate, true); app.removeEventListener("error", evaluate, true); };
+    const cleanup = () => { if (observer) observer.disconnect(); app.removeEventListener("load", evaluate, true); app.removeEventListener("error", evaluate, true); loadingCleanup = null; };
+    loadingCleanup = cleanup;
     const evaluate = () => {
       if (!document.body.contains(overlay) || failed) return;
       const nameReady = Boolean($("signedInName")?.textContent.trim());
@@ -242,6 +243,8 @@
         if (!app.dataset.osMusicLoaded) { app.dataset.osMusicLoaded = "1"; initMusic(); }
         if (!$("adminWorkspace")?.classList.contains("d-none")) mountMusicAdmin();
       } else {
+        if (loadingCleanup) loadingCleanup();
+        document.querySelector(".os-loading-overlay")?.remove();
         loadingStarted = false;
         if (app.dataset.osMusicLoaded) { delete app.dataset.osMusicLoaded; stopMusic(false); }
         if (musicPoller) { clearInterval(musicPoller); musicPoller = null; }
