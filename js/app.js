@@ -45,11 +45,22 @@ function bindAuthForms() {
   document.getElementById("forgotForm")?.addEventListener("submit", sendPasswordReset);
   document.getElementById("updatePasswordForm")?.addEventListener("submit", updatePassword);
   document.getElementById("openSmartPrintModule")?.addEventListener("click", openSmartPrintModule);
-  window.addEventListener("message", event => {
+  document.getElementById("openSmartPrintAdmin")?.addEventListener("click", openSmartPrintAdmin);
+  window.addEventListener("message", async event => {
     if (event.origin !== "https://smartprint-643.pages.dev" || event.source !== APP.smartPrintWindow) return;
     if (event.data?.type === "SMARTPRINT_RETURN") {
       APP.smartPrintWindow = null;
       window.focus();
+      return;
+    }
+    if (event.data?.type === "SMARTPRINT_SSO_READY" && APP.profile?.role === "admin") {
+      const { data, error } = await APP.supabase.auth.getSession();
+      const accessToken = data?.session?.access_token;
+      if (error || !accessToken) {
+        try { event.source.postMessage({ type: "ONLINE_SEVA_SSO_ERROR" }, event.origin); } catch {}
+        return;
+      }
+      event.source.postMessage({ type: "ONLINE_SEVA_ADMIN_SSO", accessToken }, event.origin);
     }
   });
   document.getElementById("logoutButton")?.addEventListener("click", async () => {
@@ -70,13 +81,15 @@ function bindAuthForms() {
 }
 
 
-function openSmartPrintModule() {
+function openSmartPrintWindow(page) {
+  const url = `https://smartprint-643.pages.dev/${page}?parentOrigin=${encodeURIComponent(window.location.origin)}`;
   if (APP.smartPrintWindow && !APP.smartPrintWindow.closed) {
+    APP.smartPrintWindow.location.href = url;
     APP.smartPrintWindow.focus();
     return;
   }
   const child = window.open(
-    `https://smartprint-643.pages.dev/login.html?parentOrigin=${encodeURIComponent(window.location.origin)}`,
+    url,
     "onlineSevaSmartPrint",
     "popup=yes,width=1440,height=900,resizable=yes,scrollbars=yes"
   );
@@ -86,6 +99,15 @@ function openSmartPrintModule() {
   }
   APP.smartPrintWindow = child;
   child.focus();
+}
+
+function openSmartPrintModule() {
+  openSmartPrintWindow("login.html");
+}
+
+function openSmartPrintAdmin() {
+  if (APP.profile?.role !== "admin") return;
+  openSmartPrintWindow("admin-login.html");
 }
 
 function showAuthForm(name) {
