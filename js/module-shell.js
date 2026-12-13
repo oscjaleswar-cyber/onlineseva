@@ -43,7 +43,8 @@
           try { smartPrintWindow.focus(); } catch {}
           return;
         }
-        const child = window.open(SMARTPRINT_URL, "_blank");
+        const parentContext = encodeURIComponent(window.location.href);
+        const child = window.open(SMARTPRINT_URL + "?os_parent=" + parentContext, "_blank");
         if (!child) {
           const note = overlay.querySelector(".module-parent-note");
           note.classList.add("module-parent-warning");
