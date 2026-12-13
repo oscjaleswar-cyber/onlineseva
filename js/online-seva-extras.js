@@ -237,6 +237,7 @@
       } else {
         loadingStarted = false;
         if (app.dataset.osMusicLoaded) { delete app.dataset.osMusicLoaded; stopMusic(false); }
+        if (musicPoller) { clearInterval(musicPoller); musicPoller = null; }
       }
     });
     observer.observe(app, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
