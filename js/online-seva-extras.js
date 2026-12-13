@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const cfg = window.SUPABASE_CONFIG || {};
-  let client = null, musicAudio = null, musicConfig = null, loadingStarted = false;
+  let client = null, musicAudio = null, musicConfig = null, loadingStarted = false, retailerMusicPreferenceKey = "os-retailer-music-off";
 
   function supabaseClient() {
     if (!client && window.supabase && cfg.url && cfg.anonKey && !String(cfg.url).includes("YOUR_") && !String(cfg.anonKey).includes("YOUR_")) {
@@ -54,9 +54,11 @@
       failed = true; steps[n].classList.add("is-error"); steps[n].querySelector(".os-step-dot").textContent = "!";
       status.textContent = message; status.classList.add("is-error");
       const retry = document.createElement("button"); retry.type = "button"; retry.textContent = "Close"; retry.className = "os-loading-close";
-      retry.addEventListener("click", () => overlay.remove()); overlay.querySelector(".os-loading-card").append(retry);
+      retry.addEventListener("click", () => { cleanup(); overlay.remove(); }); overlay.querySelector(".os-loading-card").append(retry);
     };
     const started = Date.now();
+    let observer = null;
+    const cleanup = () => { if (observer) observer.disconnect(); app.removeEventListener("load", evaluate, true); app.removeEventListener("error", evaluate, true); };
     const evaluate = () => {
       if (!document.body.contains(overlay) || failed) return;
       const nameReady = Boolean($("signedInName")?.textContent.trim());
@@ -70,7 +72,7 @@
       const dashboardReady = imagesReady && Boolean($("brandName")?.textContent.trim()) && Boolean($("categoryNav")?.children.length || $("noResults")?.classList.contains("d-none") === false);
       if (dashboardReady) {
         complete(2); status.textContent = "Your Online Seva dashboard is ready.";
-        setTimeout(() => overlay.remove(), 650);
+        cleanup(); setTimeout(() => overlay.remove(), 650);
         return;
       }
       if (Date.now() - started > 25000) {
@@ -78,7 +80,7 @@
         fail(n, "Dashboard preparation did not finish. Please refresh and try again.");
       }
     };
-    const observer = new MutationObserver(evaluate);
+    observer = new MutationObserver(evaluate);
     observer.observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "src"] });
     app.addEventListener("load", evaluate, true);
     app.addEventListener("error", evaluate, true);
@@ -114,13 +116,13 @@
   }
   async function playMusic(fromGesture = false) {
     if (!musicConfig?.enabled || !musicConfig.audio_url) return;
-    if (localStorage.getItem("os-retailer-music-off") === "1" && !fromGesture) return;
+    if (localStorage.getItem(retailerMusicPreferenceKey) === "1" && !fromGesture) return;
     try {
       if (!musicAudio) musicAudio = new Audio();
       musicAudio.src = musicConfig.audio_url; musicAudio.loop = true;
       musicAudio.volume = Math.max(0, Math.min(1, Number(musicConfig.volume ?? 0.25)));
       await musicAudio.play(); setMusicButton(true);
-      if (fromGesture) localStorage.removeItem("os-retailer-music-off");
+      if (fromGesture) localStorage.removeItem(retailerMusicPreferenceKey);
     } catch (e) {
       setMusicButton(false);
       const b = $("osMusicToggle"); if (b) b.title = "Browser sound permission is needed. Tap to play.";
@@ -128,12 +130,17 @@
   }
   function stopMusic(retailerChoice = false) {
     if (musicAudio) { musicAudio.pause(); musicAudio.currentTime = 0; }
-    if (retailerChoice) localStorage.setItem("os-retailer-music-off", "1");
+    if (retailerChoice) localStorage.setItem(retailerMusicPreferenceKey, "1");
     setMusicButton(false);
   }
   let musicPoller = null;
   async function initMusic() {
     mountMusicControl();
+    const db = supabaseClient();
+    if (db) {
+      const { data: { user } } = await db.auth.getUser();
+      if (user?.id) retailerMusicPreferenceKey = "os-retailer-music-off:" + user.id;
+    }
     musicConfig = await readMusicConfig();
     if (!musicConfig?.enabled || !musicConfig.audio_url) { setMusicButton(false); }
     else if (localStorage.getItem("os-retailer-music-off") !== "1") {
