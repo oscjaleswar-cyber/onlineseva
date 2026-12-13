@@ -1,0 +1,51 @@
+/* Online Seva-only visual enhancements */
+.hero-card::before { display:none !important; }
+.hero-card { position:relative; overflow:hidden; }
+.os-partner-scene { position:absolute; z-index:4; left:2%; bottom:7%; width:43%; height:82%; pointer-events:none; perspective:900px; }
+.os-scene-glow { position:absolute; width:90%; height:45%; left:5%; bottom:0; border-radius:50%; background:radial-gradient(ellipse,rgba(72,170,255,.28),transparent 70%); filter:blur(12px); }
+.os-partner { position:absolute; bottom:8%; width:34%; height:75%; transform-style:preserve-3d; }
+.os-partner-left { left:8%; animation:os-approach-left 5s ease-in-out infinite; }
+.os-partner-right { right:8%; animation:os-approach-right 5s ease-in-out infinite; }
+.os-head { position:absolute; top:0; left:24%; width:53%; aspect-ratio:1; border-radius:45% 45% 48% 48%; background:linear-gradient(145deg,#ffd7a5,#d98b55); box-shadow:inset -9px -7px 0 rgba(100,48,20,.12),0 10px 18px #001b3b55; }
+.os-hair { position:absolute; top:-5%; left:4%; width:92%; height:35%; border-radius:60% 60% 15% 15%; background:linear-gradient(90deg,#172b48,#405b79); }
+.os-eye { position:absolute; top:48%; left:62%; width:7%; height:7%; border-radius:50%; background:#14243a; box-shadow:-23px 0 #14243a; }
+.os-smile { position:absolute; left:38%; top:68%; width:28%; height:12%; border-bottom:3px solid #803d35; border-radius:0 0 50% 50%; }
+.os-torso { position:absolute; top:34%; left:13%; width:76%; height:43%; border-radius:24px 24px 12px 12px; background:linear-gradient(120deg,#20a4d8,#1556a6); transform:rotateY(-12deg); box-shadow:inset -12px 0 rgba(0,0,0,.12),0 12px 20px #00152e55; }
+.os-partner-right .os-torso { background:linear-gradient(120deg,#ffb54a,#e56a32); }
+.os-tie { position:absolute; top:7%; left:44%; width:14%; height:54%; background:linear-gradient(#fff,#b8d8f7); clip-path:polygon(0 0,100% 0,75% 100%,50% 83%,25% 100%); }
+.os-arm { position:absolute; top:45%; width:60%; height:12%; border-radius:20px; background:linear-gradient(#ffd7a5,#d98b55); transform-origin:12% 50%; }
+.os-arm-near { left:67%; transform:rotate(-8deg); animation:os-handshake-arm 5s ease-in-out infinite; }
+.os-arm-far { left:-23%; transform:rotate(25deg); opacity:.9; }
+.os-partner-right .os-arm-near { left:-28%; transform:rotate(188deg); animation:os-handshake-arm-right 5s ease-in-out infinite; }
+.os-partner-right .os-arm-far { left:65%; transform:rotate(150deg); }
+.os-leg { position:absolute; top:73%; width:18%; height:25%; border-radius:0 0 12px 12px; background:linear-gradient(90deg,#243a5a,#101f37); }
+.os-leg-one { left:28%; transform:rotate(3deg); }.os-leg-two { left:57%; transform:rotate(-3deg); }
+.os-handshake { position:absolute; left:43%; top:46%; font-size:clamp(26px,4vw,48px); opacity:0; filter:drop-shadow(0 8px 8px #00152e55); animation:os-handshake-pop 5s ease-in-out infinite; }
+.os-thanks { position:absolute; left:12%; top:7%; width:76%; padding:10px 14px; border-radius:14px; text-align:center; color:#fff; font-weight:800; font-size:clamp(12px,1.4vw,18px); background:linear-gradient(120deg,#0877ce,#6b48d7); box-shadow:0 12px 28px #001a3c55; opacity:0; transform:translateY(12px) scale(.8); animation:os-thanks-pop 5s ease-in-out infinite; }
+.os-thanks strong { display:block; color:#ffe58c; font-size:1.05em; }
+@keyframes os-approach-left { 0%,10%{transform:translateX(-18%) rotateY(8deg)} 35%,65%{transform:translateX(8%) rotateY(0)} 90%,100%{transform:translateX(-18%) rotateY(8deg)} }
+@keyframes os-approach-right { 0%,10%{transform:translateX(18%) rotateY(-8deg)} 35%,65%{transform:translateX(-8%) rotateY(0)} 90%,100%{transform:translateX(18%) rotateY(-8deg)} }
+@keyframes os-handshake-arm { 0%,32%,70%,100%{transform:rotate(-8deg)} 42%,60%{transform:rotate(-35deg)} }
+@keyframes os-handshake-arm-right { 0%,32%,70%,100%{transform:rotate(188deg)} 42%,60%{transform:rotate(215deg)} }
+@keyframes os-handshake-pop { 0%,38%,68%,100%{opacity:0;transform:scale(.6)} 45%,60%{opacity:1;transform:scale(1.12)} }
+@keyframes os-thanks-pop { 0%,58%,100%{opacity:0;transform:translateY(12px) scale(.8)} 68%,90%{opacity:1;transform:translateY(0) scale(1)} }
+.os-music-toggle { position:absolute; z-index:12; top:14px; right:14px; display:flex; align-items:center; gap:7px; border:1px solid #ffffff66; border-radius:30px; padding:8px 13px; color:#fff; background:#071d36cc; backdrop-filter:blur(12px); font-size:12px; font-weight:700; }
+.os-music-toggle i { font-size:17px; }
+.os-loading-overlay { position:fixed; z-index:99999; inset:0; display:grid; place-items:center; padding:20px; background:rgba(5,16,34,.82); backdrop-filter:blur(12px); }
+.os-loading-card { width:min(760px,100%); padding:30px; border:1px solid #ffffff30; border-radius:22px; color:#fff; background:linear-gradient(145deg,#102c51,#081a32); box-shadow:0 28px 80px #0007; }
+.os-loading-brand { color:#b8d9ff; letter-spacing:.16em; font-size:12px; font-weight:800; }.os-loading-brand b { color:#5de0bc; }
+.os-loading-card h2 { margin:10px 0 26px; font-size:clamp(21px,3vw,30px); }
+.os-loading-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.os-loading-step { position:relative; min-height:94px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; padding:12px 8px; text-align:center; border:1px solid #ffffff25; border-radius:14px; color:#c7d7ed; background:#ffffff09; font-size:12px; font-weight:700; }
+.os-step-dot { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; border:1px solid #88a9ca; color:#fff; }
+.os-loading-step.is-complete { border-color:#3fd4a2; color:#e7fff7; background:#19a87922; }.os-loading-step.is-complete .os-step-dot { background:#15976d; border-color:#48e0ae; }
+.os-loading-step.is-error { border-color:#ff7979; color:#ffe1e1; }.os-loading-step.is-error .os-step-dot { background:#b52b36; border-color:#ff9292; }
+.os-loading-status { margin:18px 0 0; color:#c3d7ee; text-align:center; font-size:13px; }.os-loading-status.is-error { color:#ffb5b5; }
+.os-loading-close { display:block; margin:18px auto 0; padding:8px 22px; border:0; border-radius:9px; color:#fff; background:#b52b36; }
+.os-music-admin { margin:25px 0; padding:22px; border:1px solid #b9cde5; border-radius:18px; background:linear-gradient(145deg,#f7fbff,#edf5ff); }
+.os-music-admin-head { display:flex; align-items:flex-start; justify-content:space-between; gap:15px; }.os-music-admin h3 { margin:5px 0; color:#15385e; font-size:21px; }.os-music-admin p { color:#52657d; font-size:13px; }
+.os-music-admin-pill { white-space:nowrap; padding:6px 10px; border-radius:20px; background:#d9f5eb; color:#08784e; font-size:10px; font-weight:800; }
+.os-music-admin-grid { display:grid; grid-template-columns:2fr 1fr; gap:14px; }.os-music-admin-grid label { display:flex; flex-direction:column; gap:7px; color:#294563; font-size:12px; font-weight:700; }.os-music-admin-grid input[type=url] { min-height:42px; padding:9px 12px; border:1px solid #c3d1e0; border-radius:9px; background:#fff; color:#142d48; }.os-music-admin-grid input[type=range] { width:100%; }.os-music-switch { grid-column:1/-1; flex-direction:row !important; align-items:center; }
+.os-music-admin-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }.os-music-admin-actions button { border:0; border-radius:9px; padding:10px 15px; color:#fff; background:#175b9c; font-size:12px; font-weight:700; }.os-music-admin-actions #osMusicSave { background:#087b60; }.os-music-admin-actions .danger { background:#b52b36; }.os-music-admin #osMusicAdminMessage { margin:12px 0 0; font-size:12px; color:#28445f; }
+@media(max-width:767px) { .os-partner-scene { left:0; bottom:10%; width:45%; height:65%; opacity:.92; }.os-partner { height:68%; }.os-music-toggle { top:9px; right:9px; padding:7px 9px; }.os-music-toggle span { display:none; }.os-loading-card { padding:20px 14px; }.os-loading-steps { gap:6px; }.os-loading-step { min-height:86px; font-size:10px; }.os-music-admin-grid { grid-template-columns:1fr; }.os-music-admin-head { flex-direction:column; } }
+@media(prefers-reduced-motion:reduce) { .os-partner-left,.os-partner-right,.os-handshake,.os-thanks,.os-partner .os-arm { animation:none !important; } }
