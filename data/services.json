@@ -1,11 +1,11 @@
 {
   "config": {
     "brand": {
-      "name": "Online Solution Dunia",
-      "shortName": "OSD",
-      "tagline": "Digital Services • Online Applications • Design & Print",
-      "description": "Your one-stop online communication and digital service centre.",
-      "logoText": "OSD"
+      "name": "ONLINE SEVA",
+      "shortName": "OS",
+      "tagline": "DIGITAL SERVICE NETWORK",
+      "description": "One organised network for digital service assistance, online applications, document tools and printing.",
+      "logoText": "OS"
     },
     "contact": {
       "whatsappNumber": "8327711051",
@@ -23,7 +23,7 @@
       "allowSystem": true
     },
     "footer": {
-      "note": "Online Solution is a private digital service centre. Government/official portals open in a new tab."
+      "note": "Online Seva is a private digital service network. Government and official portals open in a new tab."
     }
   },
   "categories": [
