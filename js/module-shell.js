@@ -55,7 +55,7 @@
           try { smartPrintWindow.focus(); } catch {}
           return;
         }
-        const parentContext = encodeURIComponent(window.location.href);
+        const parentContext = encodeURIComponent(window.location.origin + window.location.pathname);
         const child = window.open(SMARTPRINT_URL + "?os_parent=" + parentContext, "_blank");
         if (!child) {
           const note = overlay.querySelector(".module-parent-note");
@@ -121,7 +121,7 @@
   }, { once: true });
 
   window.addEventListener("message", event => {
-    if (event.origin !== SMARTPRINT_ORIGIN || event.data?.type !== "SMARTPRINT_LOGOUT") return;
+    if (event.origin !== SMARTPRINT_ORIGIN || event.source !== smartPrintWindow || event.data?.type !== "SMARTPRINT_LOGOUT") return;
     showChooser();
     if (moduleButton) moduleButton.hidden = true;
   });
