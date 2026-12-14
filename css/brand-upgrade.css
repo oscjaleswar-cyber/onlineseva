@@ -1,0 +1,47 @@
+/* ONLINE SEVA brand layer — additive overrides; original layout and interactions remain intact. */
+:root{--os-navy:#102f59;--os-blue:#1768b7;--os-teal:#10a6b9;--os-ink:#173653;--os-muted:#6d8298}
+body{color:var(--os-ink);background:#fbfdff}
+.site-header{box-shadow:0 8px 28px rgba(16,47,89,.055)}
+.brand{gap:13px}
+.brand-symbol{width:47px;height:47px;border-radius:15px;background:linear-gradient(145deg,#123d78,#0e9db2);box-shadow:0 9px 24px rgba(17,93,153,.25)}
+.brand strong{font-size:20px;letter-spacing:-.55px}
+.brand em{color:#0d9fb4}
+.brand small{font-size:9px;font-weight:800;letter-spacing:1.35px;color:#7189a2}
+.main-nav>a{border-radius:999px;padding:11px 15px;transition:background .2s,color .2s}
+.main-nav .login-link{border-radius:999px;background:linear-gradient(110deg,#164f94,#0d91ad);box-shadow:0 9px 20px rgba(18,100,165,.2)}
+.hero{min-height:480px;background:radial-gradient(circle at 82% 18%,rgba(41,195,209,.2),transparent 28%),linear-gradient(118deg,#09294f 0%,#104c83 53%,#087e94 100%)}
+.hero-grid{padding-top:76px;padding-bottom:74px}
+.eyebrow{padding:8px 12px;border:1px solid rgba(156,232,242,.25);border-radius:999px;background:rgba(255,255,255,.06)}
+.hero h1{max-width:690px;font-size:clamp(40px,5.3vw,64px);letter-spacing:-2.3px}
+.hero h1 span{color:#75e2ed}
+.hero-copy>p{max-width:610px;font-size:16px;line-height:1.85}
+.btn-primary,.btn-outline{border-radius:999px;padding:14px 20px}
+.btn-primary{box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.hero-art{filter:drop-shadow(0 18px 28px rgba(0,15,35,.18))}
+.art-main{border:1px solid rgba(255,255,255,.65);box-shadow:0 28px 70px rgba(0,17,44,.42)}
+.quick-band{position:relative;z-index:2;margin-top:-1px}
+.quick-grid>div{padding-top:7px;padding-bottom:7px}
+.quick-grid strong{font-size:15px;letter-spacing:-.2px}
+.services-section{background:linear-gradient(180deg,#f4f9fd 0%,#f8fbfe 100%)}
+.section-pad{padding-top:82px;padding-bottom:82px}
+.section-heading h2,.about-copy h2{letter-spacing:-1.25px}
+.category-block{border-radius:20px;border-color:#e1ebf4;box-shadow:0 12px 32px rgba(20,61,96,.055);padding:25px;transition:transform .2s,box-shadow .2s}
+.category-block:hover{box-shadow:0 16px 38px rgba(20,61,96,.09)}
+.category-head h3{letter-spacing:-.25px}
+.service-tile{border-radius:15px;min-height:124px;box-shadow:0 3px 12px rgba(22,68,105,.025)}
+.service-tile:hover{transform:translateY(-4px);box-shadow:0 13px 25px rgba(23,83,128,.1)}
+.service-icon{border-radius:15px}
+.login-banner{border-radius:18px;background:linear-gradient(105deg,#e4f3fc,#e8f8f7);box-shadow:0 10px 25px rgba(15,74,116,.05)}
+.login-banner>a,.account-inner>a{border-radius:999px;box-shadow:0 8px 18px rgba(10,49,91,.16)}
+.about-visual{border-radius:28px;background:radial-gradient(circle at 30% 20%,#f7ffff,#d9eff8 65%,#d7eef0)}
+.account-section{background:radial-gradient(circle at 88% 10%,rgba(32,192,198,.18),transparent 26%),linear-gradient(110deg,#0a2e59,#116d91)}
+footer{background:#082544}
+@media(max-width:680px){
+ .brand strong{font-size:17px}
+ .brand small{font-size:8px;letter-spacing:1px}
+ .hero{min-height:auto}
+ .hero-grid{padding-top:54px;padding-bottom:42px}
+ .hero h1{font-size:clamp(37px,10vw,47px);letter-spacing:-1.5px}
+ .section-pad{padding-top:58px;padding-bottom:58px}
+ .category-block{padding:16px}
+}
