@@ -8,7 +8,7 @@
 - Existing portal design, customer login, admin login, customer management and service catalogue are retained.
 
 ## Supabase setup status
-The ONLINE SOLUTION Supabase project already has the separate CMS table `public.site_content`, the `site-assets` public image bucket, and the associated RLS policies installed. No need to rerun `cms-setup.sql`.
+The live Supabase database setup has not been independently verified from this repository. Before using CMS or Music Management, check whether `public.site_content`, the `site-assets` bucket, and `public.site_music` exist with the policies defined in the SQL files. If any are missing, run the matching idempotent setup SQL in the Online Seva Supabase SQL Editor. Do not run setup against a different project; verify the project URL first.
 The existing Smart Print tables and buckets are separate and were not modified.
 
 The website uses the Supabase project URL and publishable key in `js/supabase-config.js`. Never put a Supabase service_role/secret key in browser files.
