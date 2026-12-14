@@ -310,7 +310,7 @@ function deleteServiceFromDraft(){
  category.services=category.services.filter(s=>s.id!==id);syncServiceJson();clearServiceForm();renderServiceManager();setText("smMessage","Service draft ରୁ Delete ହୋଇଛି। Live କରିବାକୁ Save Services to Website କ୍ଲିକ୍ କରନ୍ତୁ।");
 }
 
-async function loadCmsContent() {
+async async function loadCmsContent() {
   try {
     const {data,error}=await APP.supabase.from("site_content").select("config,categories,banners").eq("id","main").maybeSingle();
     if(error) throw error;
@@ -366,7 +366,7 @@ function populateCmsForm(){
  if(sj)sj.value=JSON.stringify(APP.data.categories,null,2);if(bj)bj.value=JSON.stringify(APP.data.banners||[],null,2);
 }
 function cmsVal(id){return document.getElementById(id)?.value?.trim()||"";}
-async function saveCmsContent(){
+async async function saveCmsContent(){
  if(APP.profile?.role!=="admin")return;
  const msg=document.getElementById("cmsMessage");
  try{
