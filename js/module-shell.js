@@ -5,6 +5,25 @@
   let overlay = null;
   let smartPrintWindow = null;
   let moduleButton = null;
+  let childWatchTimer = null;
+
+  function watchSmartPrintWindow() {
+    if (childWatchTimer) window.clearInterval(childWatchTimer);
+    childWatchTimer = window.setInterval(() => {
+      if (!smartPrintWindow) {
+        window.clearInterval(childWatchTimer);
+        childWatchTimer = null;
+        return;
+      }
+      if (smartPrintWindow.closed) {
+        smartPrintWindow = null;
+        window.clearInterval(childWatchTimer);
+        childWatchTimer = null;
+        const portal = document.getElementById("portalApp");
+        if (portal && !portal.classList.contains("d-none")) showChooser();
+      }
+    }, 500);
+  }
 
   function showChooser() {
     if (overlay) overlay.hidden = false;
@@ -64,6 +83,7 @@
           return;
         }
         smartPrintWindow = child;
+        watchSmartPrintWindow();
         try { child.focus(); } catch {}
       });
       overlay.querySelector("#moduleFinalExit").addEventListener("click", () => {
