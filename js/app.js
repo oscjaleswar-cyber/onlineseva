@@ -336,7 +336,7 @@ function renderSiteNotice(notice){
   const message=String(notice.text||"").trim();
   if(!message){host.classList.add("d-none");host.textContent="";return;}
   host.textContent=message;
-  if(notice.link){const link=document.createElement("a");link.href=notice.link;link.target="_blank";link.rel="noopener";link.textContent=" View details";host.appendChild(link);}
+  const safeNoticeUrl=safeExternalUrl(notice.link);if(safeNoticeUrl){const link=document.createElement("a");link.href=safeNoticeUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent=" View details";host.appendChild(link);}
   host.classList.remove("d-none");
 }
 
@@ -348,7 +348,7 @@ function renderSiteBanners(banners){
   let out='<article class="cms-promo-banner">';
   if(b.image_url)out+='<img src="'+escapeAttr(b.image_url)+'" alt="'+escapeAttr(b.title||"Promotion")+'" loading="lazy">';
   out+='<div class="cms-promo-copy"><h2>'+escapeHtml(b.title||"")+'</h2><p>'+escapeHtml(b.subtitle||"")+'</p>';
-  if(b.link_url)out+='<a href="'+escapeAttr(b.link_url)+'" target="_blank" rel="noopener">View details</a>';
+  const safeBannerUrl=safeExternalUrl(b.link_url);if(safeBannerUrl)out+='<a href="'+escapeAttr(safeBannerUrl)+'" target="_blank" rel="noopener noreferrer">View details</a>';
   return out+'</div></article>';
  }).join("");
  host.classList.toggle("d-none",active.length===0);
@@ -595,8 +595,10 @@ function openService(service) {
   const official = document.getElementById("modalOfficial");
   const whatsapp = document.getElementById("modalWhatsapp");
 
-  if (service.officialUrl && service.officialUrl !== "#") {
-    official.href = service.officialUrl;
+  const safeOfficialUrl = safeExternalUrl(service.officialUrl);
+  if (safeOfficialUrl) {
+    official.href = safeOfficialUrl;
+    official.rel = "noopener noreferrer";
     official.classList.remove("disabled");
   } else {
     official.href = "#";
@@ -624,6 +626,15 @@ function categoryColor(category) {
     purple: "#6f42c1"
   };
   return map[category.accent] || category.accent || "#2563eb";
+}
+
+function safeExternalUrl(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
 }
 
 function makeWhatsAppLink(number, message) {
