@@ -144,7 +144,7 @@
     }
     musicConfig = await readMusicConfig();
     if (!musicConfig?.enabled || !musicConfig.audio_url) { setMusicButton(false); }
-    else if (localStorage.getItem("os-retailer-music-off") !== "1") {
+    else if (localStorage.getItem(retailerMusicPreferenceKey) !== "1") {
       await playMusic(false); // Browser autoplay policies may require the retailer's first tap.
     }
     if (!musicPoller) {
@@ -156,7 +156,7 @@
         else if (musicAudio && !musicAudio.paused) {
           if (changed) { musicAudio.src = latest.audio_url; musicAudio.loop = true; musicAudio.play().catch(() => setMusicButton(false)); }
           musicAudio.volume = Math.max(0, Math.min(1, Number(latest.volume ?? 0.25)));
-        } else if (localStorage.getItem("os-retailer-music-off") !== "1") {
+        } else if (localStorage.getItem(retailerMusicPreferenceKey) !== "1") {
           await playMusic(false);
         }
       }, 20000);
