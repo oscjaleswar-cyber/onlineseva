@@ -56,3 +56,6 @@ The development branch adds a retailer-only payment workspace, a service payment
 ### Legal/payment boundary
 
 This feature is a retailer-assisted payment record and acknowledgement workflow. It does not accept deposits, hold customer balances, operate a stored-value wallet, or claim to be a payment aggregator. Retailers pay on the official department/provider portal. A stored-value wallet or direct payment routing must wait for the required regulated payment partner/authorization and an approved integration. Online Seva acknowledgement is separate from the official department/provider receipt. Full Aadhaar/PAN numbers, OTPs, bank credentials and card details must not be stored.
+
+
+Payment prompt eligibility: the catalogue contains 13 service entries, but only fee-capable services are marked payment-enabled. Aadhaar, Nirman Shramik, Voter ID, birth/death and ration-card services remain listed without a payment prompt until an applicable fee is confirmed on the selected official transaction. Never assume a fee or collect money for a free service.
