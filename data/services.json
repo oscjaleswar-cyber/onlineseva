@@ -1470,6 +1470,268 @@
           ]
         }
       ]
+    },
+    {
+      "id": "government-payments",
+      "title": "Government Fees & Citizen Services",
+      "subtitle": "Official portals for government applications, bills and payments",
+      "accent": "#0d6efd",
+      "services": [
+        {
+          "id": "epauti-land-revenue",
+          "name": "Pauti / Land Revenue Payment",
+          "icon": "🏡",
+          "description": "Odisha e-Pauti portal for land revenue payment, payment status and receipt download.",
+          "department": "Revenue & Disaster Management Department, Odisha",
+          "officialUrl": "https://odishalandrevenue.nic.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "badge": "official",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Pauti",
+            "Khajana",
+            "Land Revenue",
+            "Odisha"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with e-Pauti / land revenue payment."
+        },
+        {
+          "id": "odisha-land-records",
+          "name": "Land Records / Bhulekh",
+          "icon": "🗺️",
+          "description": "View Odisha land records and Record of Rights through the official Bhulekh portal.",
+          "department": "Revenue & Disaster Management Department, Odisha",
+          "officialUrl": "https://bhulekh.ori.nic.in/",
+          "paymentEnabled": false,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Bhulekh",
+            "RoR",
+            "Khata",
+            "Plot",
+            "Land Record"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with Odisha land records."
+        },
+        {
+          "id": "odisha-certificates",
+          "name": "Certificate Services",
+          "icon": "📜",
+          "description": "Income, caste, residence and other eligible certificates through Odisha eDistrict.",
+          "department": "eDistrict Odisha",
+          "officialUrl": "https://edistrict.odisha.gov.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Income Certificate",
+            "Caste Certificate",
+            "Residence Certificate",
+            "Legal Heir"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with an Odisha certificate."
+        },
+        {
+          "id": "government-tax-payments",
+          "name": "Government Tax Payments",
+          "icon": "🧾",
+          "description": "Open the official GST or Income Tax portal and check the exact payable amount there before payment.",
+          "department": "GST / Income Tax Department",
+          "officialUrl": "https://www.gst.gov.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "GST",
+            "Income Tax",
+            "Tax",
+            "Challan"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with a government tax payment."
+        },
+        {
+          "id": "electricity-water-bills",
+          "name": "Electricity / Water Bills",
+          "icon": "💡",
+          "description": "Use Odisha One to select the supported utility provider/service and confirm the bill amount.",
+          "department": "Odisha One / Utility Provider",
+          "officialUrl": "https://odishaone.gov.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Electricity",
+            "Water Bill",
+            "TPCODL",
+            "TPNODL",
+            "TPWODL",
+            "TPSODL"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with an electricity or water bill."
+        },
+        {
+          "id": "transport-fees",
+          "name": "Transport Services & Fees",
+          "icon": "🚘",
+          "description": "Driving licence, vehicle registration, road tax and e-Challan services through official Parivahan portals.",
+          "department": "Ministry of Road Transport & Highways",
+          "officialUrl": "https://parivahan.gov.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Driving Licence",
+            "RC",
+            "Road Tax",
+            "Challan",
+            "Parivahan"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with a transport service or fee."
+        },
+        {
+          "id": "aadhaar-services-payment",
+          "name": "Aadhaar Services",
+          "icon": "🪪",
+          "description": "Access UIDAI / myAadhaar services. Any applicable fee must be confirmed on the official portal.",
+          "department": "UIDAI",
+          "officialUrl": "https://myaadhaar.uidai.gov.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Aadhaar",
+            "UIDAI",
+            "Update",
+            "PVC",
+            "e-Aadhaar"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with an Aadhaar service."
+        },
+        {
+          "id": "nirman-shramik-services",
+          "name": "Nirman Shramik / Labour Services",
+          "icon": "👷",
+          "description": "Odisha Building & Other Construction Workers Welfare Board services, registration and eligible contributions.",
+          "department": "Odisha Building & Other Construction Workers Welfare Board",
+          "officialUrl": "https://nirmanshramik.odisha.gov.in/website/welcome",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Nirman Shramik",
+            "Labour Card",
+            "Construction Worker",
+            "Renewal"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with Nirman Shramik / Labour services."
+        },
+        {
+          "id": "voter-id-services-payment",
+          "name": "Voter ID Services",
+          "icon": "🗳️",
+          "description": "New voter registration, correction, address shift, e-EPIC and application tracking via ECI.",
+          "department": "Election Commission of India",
+          "officialUrl": "https://voters.eci.gov.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Voter ID",
+            "EPIC",
+            "Form 6",
+            "Form 8",
+            "Election Commission"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with a Voter ID service."
+        },
+        {
+          "id": "pan-card-services-payment",
+          "name": "PAN Card Services",
+          "icon": "💳",
+          "description": "PAN application, correction, reprint and status through the authorized Protean PAN service portal.",
+          "department": "Income Tax Department / Protean",
+          "officialUrl": "https://tinpan.proteantech.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "PAN",
+            "Protean",
+            "NSDL",
+            "Correction",
+            "Reprint"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with a PAN Card service."
+        },
+        {
+          "id": "birth-death-certificate-payment",
+          "name": "Birth / Death Certificate",
+          "icon": "📄",
+          "description": "Odisha birth and death registration and certificate services.",
+          "department": "Government of Odisha",
+          "officialUrl": "https://www.birthdeath.odisha.gov.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Birth Certificate",
+            "Death Certificate",
+            "Registration"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with a birth or death certificate."
+        },
+        {
+          "id": "ration-card-services-payment",
+          "name": "Ration Card Services",
+          "icon": "🍚",
+          "description": "Odisha Food Supplies citizen services for eligible ration-card applications and updates.",
+          "department": "Food Supplies & Consumer Welfare Department, Odisha",
+          "officialUrl": "https://www.foododisha.in/citizenservice.asp?GL=eservice&lnk=29",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Ration Card",
+            "Food Odisha",
+            "Name Add",
+            "Correction"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with a Ration Card service."
+        },
+        {
+          "id": "other-government-fees",
+          "name": "Other Government Fees",
+          "icon": "🏛️",
+          "description": "Retailer-assisted payment record for other official fees. Open the relevant department portal and confirm the fee there.",
+          "department": "Relevant Government Department",
+          "officialUrl": "https://odishaone.gov.in/",
+          "paymentEnabled": true,
+          "accent": "#0d6efd",
+          "image": "",
+          "enabled": true,
+          "tags": [
+            "Government Fees",
+            "Application Fee",
+            "Registration Fee",
+            "Other Department"
+          ],
+          "whatsappMessage": "Hello Online Seva, I need help with another government fee."
+        }
+      ]
     }
   ]
 }
