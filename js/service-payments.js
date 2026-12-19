@@ -100,7 +100,13 @@
       : "ଏହି service ପାଇଁ Official Portal Link ଯୋଡ଼ାଯାଇନାହିଁ। Admin ଠାରୁ verified link ଯାଞ୍ଚ କରନ୍ତୁ।";
     $("retailerPaymentForm")?.reset();
     $("paymentServiceName").textContent = state.service.name || "Government Service";
-    bootstrap.Modal.getOrCreateInstance($("retailerPaymentModal")).show();
+    $("paymentFormMessage").textContent = "";
+    const showPaymentModal = () => bootstrap.Modal.getOrCreateInstance($("retailerPaymentModal")).show();
+    const serviceModal = bootstrap.Modal.getInstance($("serviceModal"));
+    if (serviceModal) {
+      $("serviceModal").addEventListener("hidden.bs.modal", showPaymentModal, { once: true });
+      serviceModal.hide();
+    } else showPaymentModal();
   }
 
   async function submitPayment(event) {
