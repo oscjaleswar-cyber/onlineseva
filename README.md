@@ -39,3 +39,20 @@ Services and banner editors accept JSON arrays. For a service, optional examples
 
 ## No-deploy content updates
 Once this code package is deployed, changes saved from the Website Content Manager are stored in Supabase and appear on the site without another Netlify deploy. Code, layout, or new feature changes still require a new deploy.
+
+
+## Retailer-assisted Government Service Payment Desk
+
+The development branch adds a retailer-only payment workspace, a service payment popup, private official-receipt storage, an admin payment review panel, and admin controls to promote a customer account to the retailer role.
+
+### Setup (development only — not production deployed)
+
+1. Review `service-payment-setup.sql` against the existing Online Seva Supabase project, then run it in that project only after confirming the project URL.
+2. The migration extends the profile role check to `customer`, `retailer`, and `admin`; creates retailer shop profiles and service payment records; adds row-level security; creates a private `payment-receipts` storage bucket; and adds the Government Fees & Citizen Services category to the existing CMS if it is not already present.
+3. Sign in as an Online Seva admin, open Customer Management, and use **Make Retailer** for an approved account. The retailer then signs in and completes their shop profile.
+4. Retailer selects a service marked as payment-enabled, opens the official department/provider portal, pays there using a method accepted by that portal, returns to Online Seva, and submits the transaction reference and optional official receipt file.
+5. Admin reviews the official reference/receipt and changes the record status. The retailer can print an Online Seva acknowledgement; it is clearly labelled as not being a Government receipt.
+
+### Legal/payment boundary
+
+This feature is a retailer-assisted payment record and acknowledgement workflow. It does not accept deposits, hold customer balances, operate a stored-value wallet, or claim to be a payment aggregator. Retailers pay on the official department/provider portal. A stored-value wallet or direct payment routing must wait for the required regulated payment partner/authorization and an approved integration. Online Seva acknowledgement is separate from the official department/provider receipt. Full Aadhaar/PAN numbers, OTPs, bank credentials and card details must not be stored.
