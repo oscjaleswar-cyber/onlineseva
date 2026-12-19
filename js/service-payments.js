@@ -80,7 +80,7 @@
   }
 
   function openPayment(service) {
-    if (state.profile?.role !== "retailer") return;
+    if (state.profile?.role !== "retailer" || service?.paymentEnabled !== true) return;
     if (!state.shop || state.shop.status !== "active") {
       $("retailerPaymentWorkspace")?.classList.remove("d-none");
       showMessage("retailerPaymentMessage", "ପ୍ରଥମେ Shop Profile ସେଟ୍ ଅପ୍ କରନ୍ତୁ।", true);
