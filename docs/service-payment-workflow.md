@@ -32,3 +32,11 @@ Service availability, exact fee, official portal, and whether online payment is 
 4. Build and test retailer payment popup, private receipt upload, acknowledgement printing, and admin verification.
 5. Test RLS with customer, retailer, and admin accounts.
 6. Only after source and database verification, prepare one production deployment. No production deployment is part of this development phase.
+
+## Retailer/admin access
+
+- Admin opens Customer Management and assigns the approved account the Retailer role.
+- The retailer signs in, creates a shop profile, and uses the payment button only on services explicitly marked payment-enabled.
+- The fee is entered from the live official portal; the catalogue does not hard-code or invent current government fees.
+- Admin can open the private uploaded official receipt and update the verification/refund tracking status.
+- The SQL migration adds the payment category to the existing Supabase CMS row only if that category is not already present.
