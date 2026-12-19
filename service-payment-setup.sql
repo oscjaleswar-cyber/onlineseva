@@ -141,6 +141,10 @@ for insert to authenticated with check (
   retailer_id = auth.uid()
   and public.is_online_seva_retailer()
   and status = 'draft'
+  and exists (
+    select 1 from public.retailer_shops s
+    where s.id = shop_id and s.user_id = auth.uid() and s.status = 'active'
+  )
 );
 
 drop policy if exists "Retailers can submit own draft payments" on public.service_payments;
@@ -153,6 +157,10 @@ for update to authenticated using (
   retailer_id = auth.uid()
   and public.is_online_seva_retailer()
   and status in ('draft','submitted')
+  and exists (
+    select 1 from public.retailer_shops s
+    where s.id = shop_id and s.user_id = auth.uid() and s.status = 'active'
+  )
 );
 
 drop policy if exists "Admins can review service payments" on public.service_payments;
@@ -218,8 +226,8 @@ begin
     where id = 'main'
       and not exists (
         select 1
-        from jsonb_array_elements(case when jsonb_typeof(categories) = 'array' then categories else '[]'::jsonb end) as existing_category
-        where existing_category->>'id' = 'government-payments'
+        from jsonb_array_elements(case when jsonb_typeof(categories) = 'array' then categories else '[]'::jsonb end) as existing_category(value)
+        where existing_category.value->>'id' = 'government-payments'
       );
   end if;
 end;
