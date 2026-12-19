@@ -156,7 +156,7 @@ async function enterPortal(user) {
     document.getElementById("authGate")?.classList.add("d-none");
     document.getElementById("portalApp")?.classList.remove("d-none");
     setText("signedInName", profile.username ? `${profile.full_name || "Customer"} (${profile.username})` : (profile.full_name || user.email || "Customer"));
-    setText("signedInRole", isAdmin ? "ADMIN" : "CUSTOMER");
+    setText("signedInRole", isAdmin ? "ADMIN" : (profile.role === "retailer" ? "RETAILER" : "CUSTOMER"));
     document.getElementById("contentAdminPanel")?.classList.add("d-none");
     document.getElementById("adminWorkspace")?.classList.toggle("d-none", !isAdmin);
     if (isAdmin) showAdminTab("cms");
@@ -169,6 +169,7 @@ async function enterPortal(user) {
     await loadCmsContent();
     renderApp(APP.data);
     if (isAdmin) { populateCmsForm(); renderServiceManager(); }
+    window.dispatchEvent(new CustomEvent("online-seva:portal-ready", { detail: { profile: APP.profile, user: APP.user, supabase: APP.supabase } }));
   } catch (e) {
     console.error(e);
     await APP.supabase.auth.signOut();
@@ -310,7 +311,7 @@ function deleteServiceFromDraft(){
  category.services=category.services.filter(s=>s.id!==id);syncServiceJson();clearServiceForm();renderServiceManager();setText("smMessage","Service draft ରୁ Delete ହୋଇଛି। Live କରିବାକୁ Save Services to Website କ୍ଲିକ୍ କରନ୍ତୁ।");
 }
 
-async async function loadCmsContent() {
+async function loadCmsContent() {
   try {
     const {data,error}=await APP.supabase.from("site_content").select("config,categories,banners").eq("id","main").maybeSingle();
     if(error) throw error;
@@ -366,7 +367,7 @@ function populateCmsForm(){
  if(sj)sj.value=JSON.stringify(APP.data.categories,null,2);if(bj)bj.value=JSON.stringify(APP.data.banners||[],null,2);
 }
 function cmsVal(id){return document.getElementById(id)?.value?.trim()||"";}
-async async function saveCmsContent(){
+async function saveCmsContent(){
  if(APP.profile?.role!=="admin")return;
  const msg=document.getElementById("cmsMessage");
  try{
@@ -609,6 +610,12 @@ function openService(service) {
     APP.data.config.contact.whatsappNumber,
     service.whatsappMessage || `Hello ${APP.data.config.brand.name}, I want help with ${service.name}.`
   );
+
+  const retailerPayButton = document.getElementById("retailerPaymentLaunch");
+  if (retailerPayButton) {
+    retailerPayButton.classList.toggle("d-none", APP.profile?.role !== "retailer");
+    retailerPayButton.onclick = () => window.dispatchEvent(new CustomEvent("online-seva:open-payment", { detail: { service } }));
+  }
 
   APP.modal.show();
 }
