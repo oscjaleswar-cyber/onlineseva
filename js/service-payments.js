@@ -191,7 +191,7 @@
     if (!body) return;
     body.innerHTML = '<tr><td colspan="8">Loading payment records…</td></tr>';
     const { data, error } = await state.supabase.from("service_payments")
-      .select("id,receipt_number,retailer_id,customer_name,service_name,total_amount,payment_reference,government_receipt_number,status,created_at")
+      .select("id,receipt_number,retailer_id,customer_name,service_name,total_amount,payment_reference,government_receipt_number,official_receipt_path,status,created_at")
       .order("created_at", {ascending:false}).limit(100);
     if (error) { body.innerHTML = '<tr><td colspan="8">Payment records load ହୋଇନାହିଁ। Migration / RLS ଯାଞ୍ଚ କରନ୍ତୁ।</td></tr>'; return; }
     const rows = data || [];
@@ -199,10 +199,19 @@
     $("adminPaymentPending").textContent = rows.filter(r=>r.status==="submitted").length;
     $("adminPaymentVerified").textContent = rows.filter(r=>r.status==="verified").length;
     if (!rows.length) { body.innerHTML = '<tr><td colspan="8">କୌଣସି payment record ନାହିଁ।</td></tr>'; return; }
-    body.innerHTML = rows.map(r => '<tr><td>'+esc(r.receipt_number)+'</td><td>'+esc(r.customer_name)+'</td><td>'+esc(r.service_name)+'</td><td>'+money(r.total_amount)+'</td><td>'+esc(r.payment_reference||r.government_receipt_number||"—")+'</td><td><span class="payment-status status-'+esc(r.status)+'">'+esc(statusLabel(r.status))+'</span></td><td>'+new Date(r.created_at).toLocaleDateString("en-IN")+'</td><td><div class="payment-admin-actions"><button type="button" data-review="verified" data-id="'+esc(r.id)+'">Verify</button><button type="button" data-review="failed" data-id="'+esc(r.id)+'">Failed</button><button type="button" data-review="refund_pending" data-id="'+esc(r.id)+'">Refund Track</button><button type="button" data-review="refunded" data-id="'+esc(r.id)+'">Refunded</button></div></td></tr>').join("");
+    body.innerHTML = rows.map(r => '<tr><td>'+esc(r.receipt_number)+'</td><td>'+esc(r.customer_name)+'</td><td>'+esc(r.service_name)+'</td><td>'+money(r.total_amount)+'</td><td>'+esc(r.payment_reference||r.government_receipt_number||"—")+'</td><td><span class="payment-status status-'+esc(r.status)+'">'+esc(statusLabel(r.status))+'</span></td><td>'+new Date(r.created_at).toLocaleDateString("en-IN")+'</td><td><div class="payment-admin-actions">'+(r.official_receipt_path?'<button type="button" data-admin-receipt="'+esc(r.id)+'">View Receipt</button>':'')+'<button type="button" data-review="verified" data-id="'+esc(r.id)+'">Verify</button><button type="button" data-review="failed" data-id="'+esc(r.id)+'">Failed</button><button type="button" data-review="refund_pending" data-id="'+esc(r.id)+'">Refund Track</button><button type="button" data-review="refunded" data-id="'+esc(r.id)+'">Refunded</button></div></td></tr>').join("");
   }
 
   async function handleAdminAction(event) {
+    const receiptButton = event.target.closest("[data-admin-receipt]");
+    if (receiptButton && state.profile?.role === "admin") {
+      const { data: row, error: rowError } = await state.supabase.from("service_payments").select("official_receipt_path").eq("id", receiptButton.dataset.adminReceipt).single();
+      if (rowError || !row?.official_receipt_path) { showMessage("adminPaymentMessage", "Official receipt ମିଳିଲା ନାହିଁ।", true); return; }
+      const { data: signed, error: signError } = await state.supabase.storage.from("payment-receipts").createSignedUrl(row.official_receipt_path, 60);
+      if (signError) { showMessage("adminPaymentMessage", signError.message, true); return; }
+      window.open(signed.signedUrl, "_blank", "noopener");
+      return;
+    }
     const button = event.target.closest("[data-review]");
     if (!button || state.profile?.role !== "admin") return;
     const status = button.dataset.review;
