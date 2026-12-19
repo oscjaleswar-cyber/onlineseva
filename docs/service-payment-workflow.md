@@ -40,3 +40,6 @@ Service availability, exact fee, official portal, and whether online payment is 
 - The fee is entered from the live official portal; the catalogue does not hard-code or invent current government fees.
 - Admin can open the private uploaded official receipt and update the verification/refund tracking status.
 - The SQL migration adds the payment category to the existing Supabase CMS row only if that category is not already present.
+
+
+Payment prompt eligibility: the catalogue contains 13 service entries, but only fee-capable services are marked payment-enabled. Aadhaar, Nirman Shramik, Voter ID, birth/death and ration-card services remain listed without a payment prompt until an applicable fee is confirmed on the selected official transaction. Never assume a fee or collect money for a free service.
