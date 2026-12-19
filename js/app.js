@@ -298,7 +298,8 @@ function saveServiceToDraft(mode){
  const link=document.getElementById("smLink").value.trim();
  if(link&&!/^https?:\/\//i.test(link)){setText("smMessage","Official Link https:// କିମ୍ବା http:// ରୁ ଆରମ୍ଭ ହେବା ଦରକାର।");return;}
  const selected=document.getElementById("smExisting").value;
- const service={id,name,icon:document.getElementById("smIcon").value.trim()||"🔧",description:document.getElementById("smDescription").value.trim(),badge:document.getElementById("smBadge").value,accent:category.accent||"#2563eb",officialUrl:link||"#",image:document.getElementById("smImage").value.trim(),enabled:document.getElementById("smEnabled").checked,whatsappMessage:"Hello Online Solution, I want help with: "+name+".",tags:document.getElementById("smTags").value.split(",").map(x=>x.trim()).filter(Boolean)};
+ const previousService=category.services.find(s=>s.id===selected)||{};
+ const service={...previousService,id,name,icon:document.getElementById("smIcon").value.trim()||"🔧",description:document.getElementById("smDescription").value.trim(),badge:document.getElementById("smBadge").value,accent:category.accent||"#2563eb",officialUrl:link||"#",image:document.getElementById("smImage").value.trim(),enabled:document.getElementById("smEnabled").checked,whatsappMessage:"Hello Online Solution, I want help with: "+name+".",tags:document.getElementById("smTags").value.split(",").map(x=>x.trim()).filter(Boolean)};
  if(mode==="add"){if(APP.data.categories.some(c=>c.services.some(s=>s.id===id))){setText("smMessage","ଏହି Service ID ପୂର୍ବରୁ ଅଛି। ଅନ୍ୟ ID ଦିଅନ୍ତୁ।");return;}category.services.push(service);}
  else{const index=category.services.findIndex(s=>s.id===selected);if(index<0){setText("smMessage","ପ୍ରଥମେ Existing Service ବାଛନ୍ତୁ।");return;}if(id!==selected&&APP.data.categories.some(c=>c.services.some(s=>s.id===id))){setText("smMessage","ଏହି Service ID ଅନ୍ୟ Service ରେ ବ୍ୟବହୃତ ହୋଇଛି।");return;}category.services[index]=service;}
  syncServiceJson();renderServiceManager();document.getElementById("smExisting").value=id;loadServiceIntoForm();setText("smMessage","Draft update ହୋଇଛି। Website ରେ live କରିବାକୁ Save Services to Website କ୍ଲିକ୍ କରନ୍ତୁ।");
@@ -613,7 +614,7 @@ function openService(service) {
 
   const retailerPayButton = document.getElementById("retailerPaymentLaunch");
   if (retailerPayButton) {
-    retailerPayButton.classList.toggle("d-none", APP.profile?.role !== "retailer");
+    retailerPayButton.classList.toggle("d-none", APP.profile?.role !== "retailer" || service.paymentEnabled !== true);
     retailerPayButton.onclick = () => window.dispatchEvent(new CustomEvent("online-seva:open-payment", { detail: { service } }));
   }
 
