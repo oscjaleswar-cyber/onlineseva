@@ -235,12 +235,12 @@ $online_seva_services$;
 
 create or replace function public.touch_online_seva_payment_updated_at()
 returns trigger language plpgsql set search_path = public
-as $
+as $$
 begin
   new.updated_at := now();
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists service_payments_touch_updated_at on public.service_payments;
 create trigger service_payments_touch_updated_at
